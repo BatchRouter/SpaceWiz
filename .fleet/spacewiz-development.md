@@ -21,7 +21,7 @@ Use Fleet to coordinate continuing work on SpaceWiz. Version 0.3.1 covers instal
 - [x] F06 Verify and publish 0.3.1. [Native CI](https://github.com/Linkek/SpaceWiz/actions/runs/48750629802) passed on Windows x64, Linux x64 and both macOS architectures. All 96 integrated Windows tests and earlier desktop checks passed. The packaged Windows scanner read the UNC fixture with zero errors. GitHub's digests matched the four verified archives and checksum manifest in the [public release](https://github.com/Linkek/SpaceWiz/releases/tag/v0.3.1).
 
 - [x] F07 Consistent input padding and toolbar alignment. The 790- and 1240-point layout, keyboard focus, clicks and cache tests passed. Windows showed evenly aligned dropdowns and padded search with or without a matching query. Shared controls also cover Find, Explorer and the location chooser.
-- [x] F08 Cleaner review workspace. The Windows preview displayed 18,453 eligible files across 125 locations. The file panel scrolled independently, switching sources reset it, and the footer stayed in view. Fixture checks found nine complete file rows at 1073Ã—707 and six at 790Ã—540 and verified both lists' strides.
+- [x] F08 Cleaner review workspace. The Windows preview displayed 18,453 eligible files across 125 locations. The file panel scrolled independently, switching sources reset it, and the footer stayed in view. Fixture checks found nine complete file rows at 1073×707 and six at 790×540 and verified both lists' strides.
 - [x] F09 Scrolling performance. Installed apps eliminated two complete inventory passes and their allocations per scroll frame. Cleaner caches selection counts and bytes, and Explorer looks up the selected row on arrow navigation. Six navigation tests pass and a 20,000-item scrolling benchmark compared Windows release builds, including the cost of drawing the larger Cleaner.
 - [x] F10 Windows mouse-wheel response. Native input reads the configured wheel-line count for plain vertical wheel gestures. Tests cover disabled and page modes, fractional detents and unaffected precision/modifier events. At a three-line preference a notch moved 120 logical points in the fixture, up from 40.
 - [x] F11 Redesign README. The brand artwork, platform downloads, disk map example, shortcut guide, build instructions and license summary are in place. Local links and the four public download paths were checked.
@@ -32,7 +32,7 @@ Use Fleet to coordinate continuing work on SpaceWiz. Version 0.3.1 covers instal
 - [x] F16 Licensing. SpaceWiz License 1.0 allows personal and business use, modification, forks and free sharing, and prohibits sales of the application and its forks. The README, site, Cargo manifest and four package definitions reference the terms.
 - [x] F17 Third-party notices. Two offline generations produced identical files for each of the four targets. The inventory includes Cargo package notices, bundled fonts, graphics bindings and Rust standard-library references. F06 checks the final packaged copies.
 - [x] F18 Network drive discovery. Windows resolves mapped letters and cached UNC names. Linux and macOS classify mounted network filesystems. Three Windows and seven Linux volume tests passed, including remote classification and excluding remote capacity queries. Native release CI exercises the macOS fixtures.
-- [x] F19 Network drive picker. Headless checks covered grouping at 790Ã—540, the exact scan root, saved shortcuts, merging a mapped drive with a saved path, and forgetting the shortcut. A Windows scanner read one 8-byte file via a disposable loopback UNC share with zero errors.
+- [x] F19 Network drive picker. Headless checks covered grouping at 790×540, the exact scan root, saved shortcuts, merging a mapped drive with a saved path, and forgetting the shortcut. A Windows scanner read one 8-byte file via a disposable loopback UNC share with zero errors.
 
 ## Direct uninstall
 
@@ -68,7 +68,7 @@ The Astra High repair scopes cover Cleaner and file manager (astra_audit), scann
 
 The 36,000-file Windows CLI fixture returned its first searchable batch during initial indexing and observed creation, rename and deletion. The drive grid passed one-, two- and four-column sizing and keyboard tests. Unix volume-boundary checks cover nested mounts and selecting a child mount explicitly. Windows desktop acceptance covered shortcut conflicts, rebinding, tray startup and shutdown, and search while indexing 18,093 entries across a local directory and an SMB share. Both applications passed native checks on Windows, Linux, Intel Mac and Apple Silicon. The Windows installations were upgraded and opened successfully.
 
-Release verification passed for all 26 public files and their SHA-256 digests. [SpaceWiz native release](https://github.com/Linkek/SpaceWiz/actions/runs/48786889033) Â· [FindWiz native release](https://github.com/Linkek/FindWiz/actions/runs/48786810327)
+Release verification passed for all 26 public files and their SHA-256 digests. [SpaceWiz native release](https://github.com/Linkek/SpaceWiz/actions/runs/48786889033) · [FindWiz native release](https://github.com/Linkek/FindWiz/actions/runs/48786810327)
 
 ## C drive and FindWiz storage
 
