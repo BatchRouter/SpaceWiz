@@ -51,6 +51,7 @@ install_lock=
 app=
 mounted=
 created_scanner=
+created_shortcut=
 cleanup() {
     if [ -n "$install_work" ]; then
         if [ -e "$install_work/previous.app" ] && [ ! -e "$app" ]; then
@@ -62,6 +63,7 @@ cleanup() {
         fi
     fi
     if [ -n "$created_scanner" ] && [ ! -e "$app" ]; then rm -f "$created_scanner"; fi
+    if [ -n "$created_shortcut" ] && [ ! -e "$app" ]; then rm -f "$created_shortcut"; fi
     if [ -n "$install_lock" ]; then rmdir "$install_lock"; fi
     if [ -n "$mounted" ] && ! hdiutil detach "$mounted" -quiet; then
         printf 'SpaceWiz image is still mounted at %s.\n' "$mounted" >&2
@@ -109,6 +111,15 @@ case "$asset" in
                 fail "The package does not contain a regular file at $file."
             fi
         done
+        # Releases before the swz shortcut ship only spacewiz-scan.
+        shortcut=
+        if tar -tzf "$scratch/$asset" | grep -qx 'swz'; then
+            tar -xzf "$scratch/$asset" -C "$payload" swz
+            if [ ! -f "$payload/swz" ] || [ -L "$payload/swz" ]; then
+                fail 'The package does not contain a regular file at swz.'
+            fi
+            shortcut=$payload/swz
+        fi
 
         executable=$(printf '%s\n' "$bin/spacewiz" |
             sed 's/\\/\\\\/g; s/["$`]/\\&/g; s/\\/\\\\/g; s/%/%%/g')
@@ -123,6 +134,7 @@ case "$asset" in
         acquire_lock "$bin/.spacewiz-install.lock"
         install -d "$data/applications" "$data/icons/hicolor/scalable/apps" "$data/doc/spacewiz"
         install -m 755 "$payload/spacewiz" "$payload/spacewiz-scan" "$bin/"
+        if [ -n "$shortcut" ]; then install -m 755 "$shortcut" "$bin/"; fi
         install -m 644 "$payload/$icon" "$data/icons/hicolor/scalable/apps/"
         install -m 644 "$payload/LICENSE" "$payload/THIRD-PARTY-NOTICES.txt" "$payload/COPYRIGHT-library.html" "$data/doc/spacewiz/"
         install -m 644 "$scratch/launcher.desktop" "$data/applications/$desktop.desktop"
@@ -148,6 +160,13 @@ case "$asset" in
                 fail "An unrelated command already exists at $scanner."
             fi
         fi
+        shortcut=$bin/swz
+        shortcut_target=$app/Contents/MacOS/swz
+        if [ -e "$shortcut" ] || [ -L "$shortcut" ]; then
+            if [ ! -L "$shortcut" ] || [ "$(readlink "$shortcut")" != "$shortcut_target" ]; then
+                fail "An unrelated command already exists at $shortcut."
+            fi
+        fi
         install_work=$(mktemp -d "$applications/.spacewiz.XXXXXXXX")
         ditto "$mounted/SpaceWiz.app" "$install_work/SpaceWiz.app"
         codesign --verify --deep --strict "$install_work/SpaceWiz.app"
@@ -159,9 +178,18 @@ case "$asset" in
             ln -s "$scanner_target" "$scanner"
             created_scanner=$scanner
         fi
+        # Releases before the swz shortcut ship only spacewiz-scan.
+        if [ -x "$install_work/SpaceWiz.app/Contents/MacOS/swz" ] && [ ! -L "$shortcut" ]; then
+            ln -s "$shortcut_target" "$shortcut"
+            created_shortcut=$shortcut
+        fi
         if [ -e "$app" ]; then mv "$app" "$install_work/previous.app"; fi
         mv "$install_work/SpaceWiz.app" "$app" || fail "Could not move SpaceWiz into $applications."
         printf 'SpaceWiz is available at %s.\n' "$app"
         ;;
 esac
-printf 'Run "%s/spacewiz-scan" --help, or add "%s" to PATH.\n' "$bin" "$bin"
+if [ -e "$bin/swz" ]; then
+    printf 'Run "%s/swz" --help (or spacewiz-scan), or add "%s" to PATH.\n' "$bin" "$bin"
+else
+    printf 'Run "%s/spacewiz-scan" --help, or add "%s" to PATH.\n' "$bin" "$bin"
+fi

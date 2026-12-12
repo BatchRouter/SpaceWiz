@@ -47,6 +47,7 @@ cp -a "\$RPM_PAYLOAD/usr" "%{buildroot}/"
 %files
 %{_bindir}/spacewiz
 %{_bindir}/spacewiz-scan
+%{_bindir}/swz
 %{_datadir}/applications/org.spacewiz.SpaceWiz.desktop
 %{_datadir}/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg
 %dir %{_datadir}/doc/spacewiz
@@ -70,5 +71,6 @@ desktop-file-validate "$stage/check/usr/share/applications/org.spacewiz.SpaceWiz
 scanner="$stage/check/usr/bin/spacewiz-scan"
 [[ "$("$scanner" --version)" == "spacewiz-scan $version" ]]
 python3 "$repo/scripts/check-scanner.py" "$scanner"
+[[ "$("$stage/check/usr/bin/swz" --version)" == "spacewiz-scan $version" ]]
 
 install -m 644 "$package" "$output/spacewiz-linux-x64.rpm"

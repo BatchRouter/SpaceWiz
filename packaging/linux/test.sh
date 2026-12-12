@@ -19,6 +19,7 @@ cmp "$repo/LICENSE" /usr/share/doc/spacewiz/copyright
 [[ -s /usr/share/doc/spacewiz/THIRD-PARTY-NOTICES.txt && -s /usr/share/doc/spacewiz/COPYRIGHT-library.html ]]
 [[ "$(/usr/bin/spacewiz-scan --version)" == "spacewiz-scan $version" ]]
 python3 "$repo/scripts/check-scanner.py" /usr/bin/spacewiz-scan
+[[ "$(/usr/bin/swz --version)" == "spacewiz-scan $version" ]]
 
 mkdir "$fixture/home" "$fixture/scan"
 mkdir -m 700 "$fixture/runtime"

@@ -46,7 +46,9 @@ try {
         (Test-Path -LiteralPath (Join-Path $installDir 'spacewiz-scan.exe') -PathType Leaf)) {
         $env:Path = (@($env:Path, $installDir) | Where-Object { $_ }) -join ';'
     }
-    Write-Output 'SpaceWiz is available in the Start menu. Open a terminal and run spacewiz-scan --help.'
+    # Releases before the swz shortcut ship only spacewiz-scan.exe.
+    $command = if (Test-Path -LiteralPath (Join-Path $installDir 'swz.exe') -PathType Leaf) { 'swz' } else { 'spacewiz-scan' }
+    Write-Output "SpaceWiz is available in the Start menu. Open a terminal and run $command --help."
 } finally {
     $scratch.Delete($true)
 }

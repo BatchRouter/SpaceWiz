@@ -10,7 +10,7 @@ $output = (Resolve-Path -LiteralPath $OutputDir).Path
 $installDir = Join-Path $env:LOCALAPPDATA 'Programs\SpaceWiz'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'SpaceWiz.lnk'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{0DFE5C9D-E1B1-4E17-AE1C-80C6D190FEB1}_is1'
-$payload = @('spacewiz.exe', 'spacewiz-scan.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html')
+$payload = @('spacewiz.exe', 'spacewiz-scan.exe', 'swz.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html')
 $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
 $scratch = [IO.Directory]::CreateTempSubdirectory('spacewiz-package-test-')
 $fixture = Join-Path $scratch 'scan fixture'
@@ -31,15 +31,17 @@ function Get-RawUserPath {
 }
 
 function Assert-PackagedScanner([string] $Directory) {
-    $scanner = Join-Path $Directory 'spacewiz-scan.exe'
-    $reportedVersion = & $scanner --version
-    if ($LASTEXITCODE -ne 0 -or $reportedVersion -ne "spacewiz-scan $Version") {
-        throw "Unexpected scanner version from $Directory."
-    }
-    $result = & $scanner $fixture
-    if ($LASTEXITCODE -ne 0 -or $result -notcontains 'files=1' -or
-        $result -notcontains 'apparent_bytes=8' -or $result -notcontains 'errors=0') {
-        throw "The packaged scanner did not count the fixture correctly: $result"
+    foreach ($command in 'spacewiz-scan.exe', 'swz.exe') {
+        $scanner = Join-Path $Directory $command
+        $reportedVersion = & $scanner --version
+        if ($LASTEXITCODE -ne 0 -or $reportedVersion -ne "spacewiz-scan $Version") {
+            throw "Unexpected $command version from $Directory."
+        }
+        $result = & $scanner $fixture
+        if ($LASTEXITCODE -ne 0 -or $result -notcontains 'files=1' -or
+            $result -notcontains 'apparent_bytes=8' -or $result -notcontains 'errors=0') {
+            throw "The packaged $command did not count the fixture correctly: $result"
+        }
     }
 }
 
