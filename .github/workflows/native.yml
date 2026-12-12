@@ -97,6 +97,10 @@ jobs:
           grep -Fx 'apparent_bytes=8' <<< "$result"
           grep -Fx 'errors=0' <<< "$result"
           "$scanner" --version
+          shortcut="target/${{ matrix.target }}/release/swz"
+          if [[ "$RUNNER_OS" == Windows ]]; then shortcut+=.exe; fi
+          [[ "$("$shortcut" --version | tr -d '\r')" == "$("$scanner" --version | tr -d '\r')" ]]
+          grep -Fx 'files=1' <<< "$("$shortcut" "$fixture" | tr -d '\r')"
           python_command=python3
           if [[ "$RUNNER_OS" == Windows ]]; then python_command=python; fi
           "$python_command" scripts/check-scanner.py "$scanner"
@@ -112,7 +116,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist,package -Force | Out-Null
-          Copy-Item -LiteralPath 'target/${{ matrix.target }}/release/spacewiz.exe', 'target/${{ matrix.target }}/release/spacewiz-scan.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html' -Destination package
+          Copy-Item -LiteralPath 'target/${{ matrix.target }}/release/spacewiz.exe', 'target/${{ matrix.target }}/release/spacewiz-scan.exe', 'target/${{ matrix.target }}/release/swz.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html' -Destination package
           Compress-Archive -Path 'package/*' -DestinationPath 'dist/spacewiz-${{ matrix.target }}.zip'
           $compiler = & packaging/windows/install-compiler.ps1 -Destination "$env:RUNNER_TEMP/spacewiz-inno"
           & packaging/windows/package.ps1 -Version $env:SPACEWIZ_VERSION -PackageDir package -OutputDir dist -Compiler $compiler
@@ -121,11 +125,11 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           mkdir -p dist package/share/applications package/share/icons/hicolor/scalable/apps
-          cp "target/${{ matrix.target }}/release/spacewiz" "target/${{ matrix.target }}/release/spacewiz-scan" package/
+          cp "target/${{ matrix.target }}/release/spacewiz" "target/${{ matrix.target }}/release/spacewiz-scan" "target/${{ matrix.target }}/release/swz" package/
           cp LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html package/
           cp assets/org.spacewiz.SpaceWiz.desktop package/share/applications/
           cp assets/spacewiz.svg package/share/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg
-          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package spacewiz spacewiz-scan LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html share
+          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package spacewiz spacewiz-scan swz LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html share
       - name: Smoke test packaged Linux desktop
         if: runner.os == 'Linux'
         run: |
@@ -177,6 +181,7 @@ jobs:
           release = Path("target/${{ matrix.target }}/release")
           shutil.copy2(release / "spacewiz", contents / "MacOS/spacewiz")
           shutil.copy2(release / "spacewiz-scan", "package/spacewiz-scan")
+          shutil.copy2(release / "swz", "package/swz")
           with (contents / "Info.plist").open("wb") as file:
               plistlib.dump({
                   "CFBundleName": "SpaceWiz",
@@ -193,7 +198,7 @@ jobs:
           PY
           plutil -lint package/SpaceWiz.app/Contents/Info.plist
           mkdir -p dist
-          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package SpaceWiz.app spacewiz-scan LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html
+          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package SpaceWiz.app spacewiz-scan swz LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html
       - name: Smoke test packaged macOS desktop
         if: runner.os == 'macOS'
         run: |

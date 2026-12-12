@@ -67,13 +67,15 @@ case "$asset" in
         grep -Fx "Exec=\"$HOME/.local/bin/spacewiz\"" "$launcher"
         cmp "$repo/assets/spacewiz.svg" "$XDG_DATA_HOME/icons/hicolor/scalable/apps/$desktop.svg"
         cmp "$repo/LICENSE" "$XDG_DATA_HOME/doc/spacewiz/LICENSE"
-        [[ -x "$HOME/.local/bin/spacewiz" ]]
+        [[ -x "$HOME/.local/bin/spacewiz" && -x "$HOME/.local/bin/swz" ]]
         ;;
     *.dmg)
         app="$HOME/Applications/SpaceWiz.app"
         codesign --verify --deep --strict "$app"
         [[ "$(readlink "$HOME/.local/bin/spacewiz-scan")" == "$app/Contents/MacOS/spacewiz-scan" ]]
+        [[ "$(readlink "$HOME/.local/bin/swz")" == "$app/Contents/MacOS/swz" ]]
         ;;
 esac
 [[ "$("$HOME/.local/bin/spacewiz-scan" --version)" == "spacewiz-scan $version" ]]
+[[ "$("$HOME/.local/bin/swz" --version)" == "spacewiz-scan $version" ]]
 printf 'Verified user installation, pinned reinstall, and checksum rejection for %s.\n' "$asset"

@@ -35,6 +35,16 @@ name = "spacewiz"
 path = "src/main.rs"
 required-features = ["desktop"]
 
+# The terminal scanner ships under its full name and the Wiz family's
+# three-letter shortcut. Both executables are built from the same source.
+[[bin]]
+name = "spacewiz-scan"
+path = "src/bin/spacewiz-scan.rs"
+
+[[bin]]
+name = "swz"
+path = "src/bin/swz.rs"
+
 [dependencies]
 notify = { version = "9.0.0", optional = true }
 wiz-ui = { path = "crates/wiz-ui", optional = true }

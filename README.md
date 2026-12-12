@@ -1,18 +1,21 @@
 <h1 align="center"><img src="assets/spacewiz.svg" width="48" height="48" alt=""><br>SpaceWiz</h1>
-<p align="center"><strong>Find what’s taking up space.</strong></p>
+<p align="center"><strong>Your disk is full. SpaceWiz knows why.</strong></p>
 <p align="center">
-  Scan a whole drive. Click the biggest block. See what’s inside.<br>
-  A native Rust desktop app for Windows, Linux, and macOS.
+  Scan a whole drive, click the biggest block, and watch the mystery solve itself.<br>
+  A fast, native Rust app for Windows, Linux, and macOS, with a terminal scanner called <code>swz</code>.
 </p>
 <p align="center">
   <a href="https://github.com/Linkek/SpaceWiz/releases/latest"><strong>Download SpaceWiz</strong></a>
   · <a href="https://linkek.github.io/SpaceWiz/">Try the disk map demo</a>
   · <a href="#terminal-scanner">Terminal scanner</a>
   · <a href="#keyboard-shortcuts">Keyboard shortcuts</a>
+  · <a href="#the-wiz-family">The Wiz family</a>
 </p>
 <p align="center"><img src="site/assets/social-card.png" width="720" alt="SpaceWiz disk space analyzer for Windows, macOS, and Linux, illustrated with a teal disk map."></p>
 
-| [Explorer](#explore-a-drive) | [Cleaner](#review-caches) | [Installed apps](#manage-installed-apps) |
+Every drive eventually fills up with *something*: a forgotten game install, a 40 GB folder of screen recordings, a browser cache that has quietly been eating snacks for three years. SpaceWiz draws your disk as a map of nested blocks, where bigger blocks mean bigger files, so the culprit is usually the first thing you see.
+
+| 🗺️ [Explorer](#explore-a-drive) | 🧹 [Cleaner](#review-caches) | 📦 [Installed apps](#manage-installed-apps) |
 | --- | --- | --- |
 | Follow large folders and files in a live, nested disk map. | Preview old cache files and choose what to clear. | Compare app sizes and review how each app can be removed. |
 
@@ -20,7 +23,7 @@
 
 ## Install
 
-Each package includes the desktop app and the [terminal scanner](#terminal-scanner).
+Every package has the desktop app and the [terminal scanner](#terminal-scanner). Pick your system and go.
 
 | System | Install | Portable |
 | --- | --- | --- |
@@ -29,31 +32,31 @@ Each package includes the desktop app and the [terminal scanner](#terminal-scann
 | macOS with Intel | [Universal DMG](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Intel DMG](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-macos-intel.dmg) | [Intel tar archive](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-x86_64-apple-darwin.tar.gz) |
 | Linux x64 | [DEB](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb) · [RPM](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm) | [Tar archive](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz) |
 
-- **Windows.** Run the setup EXE or extract the ZIP and open `spacewiz.exe`.
+- **Windows.** Run the setup EXE, or extract the ZIP and open `spacewiz.exe`.
 - **macOS.** Open a DMG and drag SpaceWiz into Applications, or extract the tar archive and open `SpaceWiz.app`.
-- **Linux.** Install the download with `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`.
+- **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`.
 
 ### Scripted installation
 
-Download the script for your system and compare its hash with the release manifest before running it. The scripts use the latest release by default and verify the downloaded package.
+Prefer a one-liner? Download the script for your system and compare its hash with the release manifest before you run it. The scripts install the latest release by default and check the package they download against the same manifest.
 
 | System | Script | Run after downloading |
 | --- | --- | --- |
 | Windows x64 | [install.ps1](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.ps1) | `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` |
 | macOS and Linux | [install.sh](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.sh) | `sh ./install.sh` |
 
-To select a release, pass `-Version v0.4.0` on Windows or `--version v0.4.0` on macOS and Linux. On Windows, pass `-Interactive` to show the setup wizard.
+To pick a specific release, pass `-Version v0.4.0` on Windows or `--version v0.4.0` on macOS and Linux. On Windows, pass `-Interactive` to see the setup wizard.
 
-On Linux, the shell installer adds a desktop launcher and installs both executables in `~/.local/bin`. On macOS, it installs the app in `~/Applications` and links the scanner in `~/.local/bin`.
+On Linux, the shell installer adds a desktop launcher and puts the executables in `~/.local/bin`. On macOS, it installs the app in `~/Applications` and links the terminal scanner into `~/.local/bin`.
 
 ### Release notes and verification
 
-Compare the downloaded file’s SHA-256 hash with the entry for that filename in the manifest. Use `Get-FileHash` in PowerShell, `shasum -a 256` on macOS, or `sha256sum` on Linux. [Release notes](https://github.com/Linkek/SpaceWiz/releases/latest) · [SHA-256 manifest](https://github.com/Linkek/SpaceWiz/releases/latest/download/SHA256SUMS.txt) · [Build from source](#build-from-source)
+Trust, but verify: compare the downloaded file’s SHA-256 hash with the entry for that filename in the manifest. Use `Get-FileHash` in PowerShell, `shasum -a 256` on macOS, or `sha256sum` on Linux. [Release notes](https://github.com/Linkek/SpaceWiz/releases/latest) · [SHA-256 manifest](https://github.com/Linkek/SpaceWiz/releases/latest/download/SHA256SUMS.txt) · [Build from source](#build-from-source)
 
 <details>
 <summary>Platform requirements, signing, and Linux app menu setup</summary>
 
-- **Windows.** Setup installs for the current user, adds a Start menu shortcut, and puts the scanner on the user’s `PATH`. The Windows executables are unsigned, so SmartScreen may show a prompt. Vertical mouse wheel scrolling follows the Windows mouse setting. If the app reports a missing `VCRUNTIME140.dll`, install the [Microsoft Visual C++ v14 Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/#latest-supported-redistributable-version).
+- **Windows.** Setup installs for the current user, adds a Start menu shortcut, and puts the terminal scanner on the user’s `PATH`. The Windows executables are unsigned, so SmartScreen may show a prompt. Vertical mouse wheel scrolling follows the Windows mouse setting. If the app reports a missing `VCRUNTIME140.dll`, install the [Microsoft Visual C++ v14 Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/#latest-supported-redistributable-version).
 - **Linux.** The archive is built on Ubuntu 24.04 and uses OpenGL/EGL on Wayland or X11. If X11 startup reports a missing `libxkbcommon-x11.so`, run `sudo apt install libxkbcommon-x11-0` on Ubuntu or Debian. If the file picker is unavailable, enter a location in **New scan**. Older distributions may need a [build from source](#build-from-source).
 - **macOS.** The DMG app bundles are ad-hoc signed and ship without Apple notarization. For a Gatekeeper prompt, see [Apple’s instructions for opening an app from an unidentified developer](https://support.apple.com/en-us/102445).
 
@@ -69,18 +72,18 @@ install -Dm644 share/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg ~/.lo
 
 ## Explore a drive
 
-1. **Start anywhere.** Click a drive card to scan the entire volume. The card shows free space when the system reports it. **New scan** also takes a folder, a single file, or a network path. Browse while the scan runs. **Stop scan** keeps the results you already have.
+1. **Start anywhere.** Click a drive card to scan the entire volume. The card shows free space when the system reports it. **New scan** also takes a folder, a single file, or a network path. You can browse while the scan runs, and **Stop scan** keeps the results you already have.
 2. **Follow the biggest block.** Each tile shows a file or folder’s share of the bytes in the current folder. Large folders preview their contents. Click anywhere in a folder tile to go one level deeper. Click a file for its size and location, or switch to **List** to see empty files, links, and skipped mounts.
 3. **Find it on disk.** Use **Find** to search the entire scan by name, or **Filter this folder** for the current folder only. Follow breadcrumbs or use the Back and Forward arrows to retrace your steps. Right-click a tile or row for **Show in file manager** and **Copy path**. Use the arrow beside **More** to open the current folder, or choose **Copy current folder path** in that menu. On Linux, file managers without a select-in-folder action open the containing directory.
 
 <p align="center">
   <img src="docs/spacewiz-map.png" width="860" alt="Example disk map of a Demo Library. Media is the largest folder, with its video, audio, and photo tiles visible inside it.">
 </p>
-<p align="center"><em>Explorer disk map with an illustrative Demo Library.</em></p>
+<p align="center"><em>Explorer disk map with an illustrative Demo Library. Spoiler: it’s always the videos.</em></p>
 
 ### Keep the map current
 
-After a scan completes, SpaceWiz watches that location for filesystem changes, including while you use Cleaner or Installed apps. Explorer’s map and list update automatically and keep your current folder and selection when they still exist.
+After a scan completes, SpaceWiz keeps an eye on that location for filesystem changes, including while you use Cleaner or Installed apps. Explorer’s map and list update automatically and keep your current folder and selection when they still exist.
 
 The Explorer footer shows **Watching for changes** or **Periodic refresh**. Network locations and filesystems that cannot be watched refresh periodically. Press **F5** to rescan the open location. The map stays available while a refresh runs.
 
@@ -105,6 +108,8 @@ Explorer reads directory entries and file metadata without opening file contents
 
 ## Review caches
 
+Caches are useful right up until they’re not. Cleaner helps you find the stale ones, and it shows you everything before anything gets deleted.
+
 1. **Choose locations.** Open **Cleaner**. Recognized temporary folders start selected. Add individual cache locations or choose **Include all caches**. Cleaner discovers these sources independently of Explorer scans.
 2. **Preview the candidates.** Choose **Preview**. Filter files by filename, path or source. Use the source sidebar on a wide window or the source picker on a narrow one. Selection starts empty. **Select visible** includes every file matching your filters, including files below the fold. The footer tracks your selections across filters.
 3. **Check before deleting.** Close affected apps and choose **Review deletion…** to see the paths, sizes and what might be rebuilt. **Confirmed cleanup permanently deletes the selected files, bypassing the Recycle Bin or Trash.**
@@ -123,7 +128,7 @@ Open **Preview details** or **Partial preview** to see access issues, cancellati
 
 ## Manage installed apps
 
-Search by name or publisher, filter by source or scope, and sort by name or reported size. Installed apps displays native app icons when available and uses an initial when an icon is missing. Some apps lack size metadata or an installation record. Explorer can help find portable apps and measure their files.
+Search by name or publisher, filter by source or scope, and sort by name or reported size. Installed apps shows native app icons when available and an initial when an icon is missing. Some apps lack size metadata or an installation record. Explorer can help find portable apps and measure their files.
 
 1. **Review one batch.** Select apps and choose **Review selected…**. Check the named apps, their removal methods, installation scopes, and any app-data effects. Confirm with **Uninstall 1 app** or **Uninstall N apps**. Removal can begin immediately after this confirmation.
 2. **Follow the progress.** SpaceWiz starts each authorized uninstall in sequence and advances after confirmed removal. Follow any operating-system or vendor prompts. **Stop after this app** lets the current action finish and skips the remaining apps. A cancellation or failure pauses the batch, where you can choose **Continue** or **End session**.
@@ -153,19 +158,24 @@ Entries without a supported direct removal method are marked **Unavailable** and
 
 ## Terminal scanner
 
-Run `spacewiz-scan` from a terminal or use the executable from the extracted archive. On Windows, open a new terminal to pick up the installer’s `PATH` change. The macOS disk images ship the scanner in `SpaceWiz.app/Contents/MacOS/`. On macOS and Linux, the shell installer adds the scanner under `~/.local/bin`. Use one starting path per scan.
+No window? No problem. The terminal scanner answers the big question, *how much is in here?*, in plain `key=value` lines that are easy to read and easy to script.
 
-```powershell
-.\spacewiz-scan.exe 'C:\'
-.\spacewiz-scan.exe --threads 1 'C:\Users'
-```
+It goes by two names: **`spacewiz-scan`** and the Wiz family shortcut **`swz`**. They’re the same scanner, so use whichever your fingers prefer. `swz` ships with releases after v0.4.0. Older releases only have `spacewiz-scan`.
 
 ```sh
-./spacewiz-scan "$HOME"
-./spacewiz-scan --cross-filesystems /mnt
+swz "$HOME"
+swz --threads 1 /var
+swz --cross-filesystems /mnt
 ```
 
-Worker count is automatic by default. Use `--threads N` to choose 1–64 workers. On Linux and macOS, `--cross-filesystems` follows mounted filesystems within the starting path. See `--help` for all options.
+```powershell
+swz 'C:\'
+spacewiz-scan --threads 1 'C:\Users'
+```
+
+**Where to find it.** The Windows setup, the DEB and RPM packages, and the shell installers put both commands on your `PATH`. On Windows, open a new terminal to pick up the installer’s `PATH` change. On macOS and Linux, the shell installer places them in `~/.local/bin`. The macOS disk images keep both in `SpaceWiz.app/Contents/MacOS/`. From a portable archive, run them from the extracted folder, for example `./swz` or `.\swz.exe`.
+
+Worker count is automatic by default. Use `--threads N` to choose 1–64 workers. On Linux and macOS, `--cross-filesystems` follows mounted filesystems within the starting path. Use one starting path per scan, and see `--help` for all options.
 
 Standard output includes apparent bytes, file and directory counts, skipped links and mounts, elapsed time, and time to first results when available. Individual read errors go to standard error. Exit code `0` means the scan completed with zero reported errors, `1` means a usage error, and `2` means results may be incomplete.
 
@@ -179,7 +189,7 @@ cd SpaceWiz
 cargo run --locked --release --bin spacewiz
 ```
 
-Append `-- /path/to/scan` to start the desktop app with a path. To build just the terminal scanner, run `cargo build --locked --release --no-default-features --bin spacewiz-scan`. Cargo places release binaries in `target/release` by default.
+Append `-- /path/to/scan` to start the desktop app with a path. To build just the terminal scanner, run `cargo build --locked --release --no-default-features --bin spacewiz-scan --bin swz`. Cargo places release binaries in `target/release` by default.
 
 ```sh
 cargo fmt --all -- --check
@@ -189,9 +199,17 @@ cargo test --locked --all-targets
 
 <a name="findwiz"></a>
 
-## Companion app
+## The Wiz family
 
-[FindWiz](https://linkek.github.io/FindWiz/) is SpaceWiz’s companion for indexed filename search from your desktop or terminal.
+SpaceWiz has siblings. Each one is a small native Rust tool with a desktop or terminal side, and every terminal command has a three-letter shortcut, so your muscle memory works across the whole set.
+
+| Tool | What it does | Terminal commands |
+| --- | --- | --- |
+| **SpaceWiz** (you are here) | Shows what’s taking up space | `spacewiz-scan` · `swz` |
+| [FindWiz](https://github.com/Linkek/FindWiz) | Finds files by name from an index you control | `findwiz-cli` · `fwz` |
+| [CopyWiz](https://github.com/Linkek/CopyWiz) | Copies files fast *(coming soon)* | `copywiz` · `cwz` |
+
+Found the giant folder with `swz`? Find its long-lost cousin with `fwz`, then move it somewhere roomier with `cwz`.
 
 ## License
 

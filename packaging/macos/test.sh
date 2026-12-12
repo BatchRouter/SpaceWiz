@@ -29,11 +29,13 @@ contents="$app/Contents"
 [[ "$(plutil -extract CFBundleIdentifier raw -o - "$contents/Info.plist")" == org.spacewiz.SpaceWiz ]]
 [[ "$(lipo -archs "$contents/MacOS/spacewiz")" == "$arch" ]]
 [[ "$(lipo -archs "$contents/MacOS/spacewiz-scan")" == "$arch" ]]
+[[ "$(lipo -archs "$contents/MacOS/swz")" == "$arch" ]]
 codesign --verify --deep --strict "$app"
 cmp "$repo/assets/spacewiz.icns" "$contents/Resources/SpaceWiz.icns"
 cmp "$repo/LICENSE" "$contents/Resources/LICENSE"
 [[ -s "$contents/Resources/THIRD-PARTY-NOTICES.txt" && -s "$contents/Resources/COPYRIGHT-library.html" ]]
 [[ "$("$contents/MacOS/spacewiz-scan" --version)" == "spacewiz-scan $version" ]]
+[[ "$("$contents/MacOS/swz" --version)" == "spacewiz-scan $version" ]]
 python3 "$repo/scripts/check-scanner.py" "$contents/MacOS/spacewiz-scan"
 ditto "$app" "$fixture/SpaceWiz.app"
 swift "$repo/scripts/smoke-macos-desktop.swift" "$fixture" "$version"

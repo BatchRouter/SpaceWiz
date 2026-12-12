@@ -37,6 +37,7 @@ WizardStyle=modern
 [Files]
 Source: "{#PackageDir}\spacewiz.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\spacewiz-scan.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PackageDir}\swz.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\COPYRIGHT-library.html"; DestDir: "{app}"; Flags: ignoreversion

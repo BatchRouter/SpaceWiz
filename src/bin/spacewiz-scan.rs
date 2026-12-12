@@ -4,7 +4,7 @@ use std::process::ExitCode;
 
 use spacewiz::scanner::{ScanHandle, ScanOptions};
 
-const USAGE: &str = "Usage: spacewiz-scan [--threads N] [--cross-filesystems] [--] PATH\n\
+const USAGE: &str = "Usage: spacewiz-scan [--threads N] [--cross-filesystems] [--] PATH\n       swz [--threads N] [--cross-filesystems] [--] PATH\n\
 Reports apparent size, item counts, and elapsed time.\n\
 Use --cross-filesystems to include mounted filesystems within the path on Unix.";
 

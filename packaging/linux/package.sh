@@ -15,7 +15,7 @@ docs="$deb/usr/share/doc/spacewiz"
 
 desktop-file-validate "$portable/share/applications/$desktop.desktop"
 mkdir -p "$deb/DEBIAN" "$deb/usr/bin" "$docs" "$stage/debian"
-install -m 755 "$portable/spacewiz" "$portable/spacewiz-scan" "$deb/usr/bin/"
+install -m 755 "$portable/spacewiz" "$portable/spacewiz-scan" "$portable/swz" "$deb/usr/bin/"
 install -Dm 644 "$portable/share/applications/$desktop.desktop" "$deb/usr/share/applications/$desktop.desktop"
 install -Dm 644 "$portable/share/icons/hicolor/scalable/apps/$desktop.svg" \
     "$deb/usr/share/icons/hicolor/scalable/apps/$desktop.svg"
@@ -30,7 +30,7 @@ Package: spacewiz
 Architecture: amd64
 Description: Explore disk usage with an interactive treemap
 CONTROL
-dependencies=$(cd -- "$stage" && dpkg-shlibdeps -O "$deb/usr/bin/spacewiz" "$deb/usr/bin/spacewiz-scan")
+dependencies=$(cd -- "$stage" && dpkg-shlibdeps -O "$deb/usr/bin/spacewiz" "$deb/usr/bin/spacewiz-scan" "$deb/usr/bin/swz")
 dependencies=${dependencies#shlibs:Depends=}
 
 cat > "$deb/DEBIAN/control" <<CONTROL
@@ -44,7 +44,8 @@ Homepage: https://linkek.github.io/SpaceWiz/
 Depends: $dependencies, libegl1, libgl1, libwayland-client0, libwayland-cursor0, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libxrandr2, xdg-utils
 Recommends: libgl1-mesa-dri
 Description: Explore disk usage with an interactive treemap
- SpaceWiz includes a graphical disk-space explorer and a terminal scanner.
+ SpaceWiz includes a graphical disk-space explorer and a terminal scanner
+ (spacewiz-scan, also available as swz).
 CONTROL
 
 chmod 755 "$deb"
