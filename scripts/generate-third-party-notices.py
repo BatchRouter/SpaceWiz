@@ -104,8 +104,10 @@ def github_repository(package):
 def package_notices(package, sources):
     directory = Path(package["manifest_path"]).resolve().parent
     files = {path for path in directory.rglob("*") if packaged_notice(path)}
-    if declared := package["license_file"]:
-        files.add(directory / declared)
+    declared = package["license_file"]
+    declared_path = directory / declared if declared else None
+    if declared_path is not None:
+        files.add(declared_path)
     if package["name"] == "epaint_default_fonts":
         fonts = {
             path.name for path in (directory / "fonts").iterdir()
@@ -117,7 +119,10 @@ def package_notices(package, sources):
 
     documents = []
     for path in sorted(files):
-        relative = path.resolve().relative_to(directory).as_posix()
+        # Cargo can inherit the declared license file from the workspace root.
+        relative = (
+            Path(declared) if path == declared_path else path.resolve().relative_to(directory)
+        ).as_posix()
         label = f"{relative} (bundled font: {FONT_NOTICES[relative]})" if relative in FONT_NOTICES else relative
         documents.append((label, read_text(path)))
 

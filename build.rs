@@ -4,6 +4,7 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         winresource::WindowsResource::new()
             .set_icon("assets/spacewiz.ico")
+            .set("CompanyName", "BatchRouter")
             .set("ProductName", "SpaceWiz")
             .set("FileDescription", "SpaceWiz disk explorer")
             .compile_for("spacewiz")

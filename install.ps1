@@ -1,10 +1,10 @@
 # Install SpaceWiz for the current user on Windows x64.
 #
-#   irm https://linkek.github.io/SpaceWiz/install.ps1 | iex
+#   irm https://batchrouter.github.io/SpaceWiz/install.ps1 | iex
 #
 # To pin a release or show the setup wizard, run the same script as a script block:
 #
-#   & ([scriptblock]::Create((irm https://linkek.github.io/SpaceWiz/install.ps1))) -Version v0.4.1 -Interactive
+#   & ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.5.0 -Interactive
 #
 # `irm | iex` cannot pass parameters, so SPACEWIZ_VERSION=vX.Y.Z and SPACEWIZ_INTERACTIVE=1
 # work as fallbacks. A downloaded copy runs with:
@@ -25,7 +25,7 @@
     $ProgressPreference = 'SilentlyContinue'
     if (-not $Interactive -and $env:SPACEWIZ_INTERACTIVE -eq '1') { $Interactive = [switch] $true }
     if ($Version -and $Version -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
-        throw "Use a release tag in vX.Y.Z format, such as v0.4.1. Got: $Version"
+        throw "Use a release tag in vX.Y.Z format, such as v0.5.0. Got: $Version"
     }
 
     $architecture = $env:PROCESSOR_ARCHITEW6432
@@ -35,7 +35,7 @@
     # Windows PowerShell 5.1 may not offer TLS 1.2 by default; GitHub requires it.
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $base = 'https://github.com/Linkek/SpaceWiz/releases'
+    $base = 'https://github.com/BatchRouter/SpaceWiz/releases'
     $source = if ($Version) { "$base/download/$Version" } else { "$base/latest/download" }
     $asset = 'spacewiz-windows-x64-setup.exe'
     # Use FullName: on Windows PowerShell 5.1 a DirectoryInfo converts to its bare folder name.

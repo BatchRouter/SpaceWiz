@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      # Serve the installers next to the site, e.g. `irm https://linkek.github.io/<app>/install.ps1 | iex`.
+      # Publish the installers alongside the download guide.
       - name: Add installers to the website
         run: cp install.ps1 install.sh site/
       - name: Upload website

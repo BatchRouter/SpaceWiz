@@ -10,7 +10,7 @@ $output = (Resolve-Path -LiteralPath $OutputDir).Path
 $installDir = Join-Path $env:LOCALAPPDATA 'Programs\SpaceWiz'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'SpaceWiz.lnk'
 $uninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{0DFE5C9D-E1B1-4E17-AE1C-80C6D190FEB1}_is1'
-$payload = @('spacewiz.exe', 'spacewiz-scan.exe', 'swz.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html')
+$payload = @('spacewiz.exe', 'spacewiz-scan.exe', 'swz.exe', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html')
 $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
 $scratch = [IO.Directory]::CreateTempSubdirectory('spacewiz-package-test-')
 $fixture = Join-Path $scratch 'scan fixture'
@@ -86,6 +86,7 @@ try {
             }
             $registration = Get-ItemProperty -LiteralPath "HKCU:\$uninstallKey"
             if ($registration.DisplayVersion -ne $Version) { throw 'The current-user uninstall registration has the wrong version.' }
+            if ($registration.Publisher -ne 'BatchRouter') { throw 'The current-user uninstall registration has the wrong publisher.' }
         }
         Write-Output 'Verified the portable build, per-user setup, reinstall, Start menu shortcut, and scanner.'
     } finally {

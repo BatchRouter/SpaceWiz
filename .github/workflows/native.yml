@@ -2,7 +2,7 @@ name: Native desktop
 
 on:
   push:
-    branches: ['**']
+    branches: [dev, main]
     tags: ['v*']
     paths-ignore:
       - 'docs/**'
@@ -12,6 +12,7 @@ on:
       - 'README.md'
       - '.github/workflows/pages.yml'
   pull_request:
+    branches: [dev, main]
   workflow_dispatch:
 
 permissions:
@@ -32,11 +33,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: stable
-          components: rustfmt
-      - run: cargo fmt --all -- --check
+      - run: rustup toolchain install stable --profile minimal --component rustfmt
+      - run: cargo +stable fmt --all -- --check
 
   native:
     name: ${{ matrix.target }}
@@ -62,14 +60,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y rpm rpm2cpio cpio dpkg-dev desktop-file-utils libegl1-mesa-dev libgl1-mesa-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy --target ${{ matrix.target }}
+          rustup default stable
+      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
-          toolchain: stable
-          components: clippy
-          targets: ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: ${{ matrix.target }}
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
       - name: Check release version
         shell: bash
         run: |
@@ -116,7 +116,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist,package -Force | Out-Null
-          Copy-Item -LiteralPath 'target/${{ matrix.target }}/release/spacewiz.exe', 'target/${{ matrix.target }}/release/spacewiz-scan.exe', 'target/${{ matrix.target }}/release/swz.exe', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html' -Destination package
+          Copy-Item -LiteralPath 'target/${{ matrix.target }}/release/spacewiz.exe', 'target/${{ matrix.target }}/release/spacewiz-scan.exe', 'target/${{ matrix.target }}/release/swz.exe', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'COPYRIGHT-library.html' -Destination package
           Compress-Archive -Path 'package/*' -DestinationPath 'dist/spacewiz-${{ matrix.target }}.zip'
           $compiler = & packaging/windows/install-compiler.ps1 -Destination "$env:RUNNER_TEMP/spacewiz-inno"
           & packaging/windows/package.ps1 -Version $env:SPACEWIZ_VERSION -PackageDir package -OutputDir dist -Compiler $compiler
@@ -126,10 +126,10 @@ jobs:
         run: |
           mkdir -p dist package/share/applications package/share/icons/hicolor/scalable/apps
           cp "target/${{ matrix.target }}/release/spacewiz" "target/${{ matrix.target }}/release/spacewiz-scan" "target/${{ matrix.target }}/release/swz" package/
-          cp LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html package/
+          cp LICENSE NOTICE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html package/
           cp assets/org.spacewiz.SpaceWiz.desktop package/share/applications/
           cp assets/spacewiz.svg package/share/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg
-          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package spacewiz spacewiz-scan swz LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html share
+          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package spacewiz spacewiz-scan swz LICENSE NOTICE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html share
       - name: Smoke test packaged Linux desktop
         if: runner.os == 'Linux'
         run: |
@@ -175,7 +175,7 @@ jobs:
           (contents / "MacOS").mkdir(parents=True)
           (contents / "Resources").mkdir()
           shutil.copy2("assets/spacewiz.icns", contents / "Resources/SpaceWiz.icns")
-          for notice in ("LICENSE", "THIRD-PARTY-NOTICES.txt", "COPYRIGHT-library.html"):
+          for notice in ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.txt", "COPYRIGHT-library.html"):
               shutil.copy2(notice, Path("package") / notice)
               shutil.copy2(notice, contents / "Resources" / notice)
           release = Path("target/${{ matrix.target }}/release")
@@ -194,11 +194,12 @@ jobs:
                   "CFBundleShortVersionString": package["version"],
                   "CFBundleVersion": package["version"],
                   "NSHighResolutionCapable": True,
+                  "NSHumanReadableCopyright": "SpaceWiz by BatchRouter · Copyright © SpaceWiz contributors",
               }, file)
           PY
           plutil -lint package/SpaceWiz.app/Contents/Info.plist
           mkdir -p dist
-          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package SpaceWiz.app spacewiz-scan swz LICENSE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html
+          tar -czf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C package SpaceWiz.app spacewiz-scan swz LICENSE NOTICE THIRD-PARTY-NOTICES.txt COPYRIGHT-library.html
       - name: Smoke test packaged macOS desktop
         if: runner.os == 'macOS'
         run: |

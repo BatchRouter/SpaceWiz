@@ -1,12 +1,15 @@
 [package]
 name = "spacewiz"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2024"
 default-run = "spacewiz"
 description = "A native disk-space explorer with a live interactive treemap"
-license-file = "LICENSE"
-repository = "https://github.com/Linkek/SpaceWiz"
-homepage = "https://linkek.github.io/SpaceWiz/"
+license = "Apache-2.0"
+authors = ["BatchRouter"]
+repository = "https://github.com/BatchRouter/SpaceWiz"
+homepage = "https://batchrouter.github.io/SpaceWiz/"
+
+[workspace]
 
 [features]
 default = ["desktop"]
@@ -47,7 +50,7 @@ path = "src/bin/swz.rs"
 
 [dependencies]
 notify = { version = "9.0.0", optional = true }
-wiz-ui = { path = "crates/wiz-ui", optional = true }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1816f99f4df83d024aa5b87f7a27998a1222b408", optional = true }
 eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
 rfd = { version = "0.17.2", optional = true }
 
