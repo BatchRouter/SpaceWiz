@@ -77,3 +77,7 @@ Release verification passed for all 26 public files and their SHA-256 digests. [
 - [x] F39 FindWiz 0.2.1 installed on Windows. The installer matched the public release digest. Verified all 13 downloads, checksums and guide links. [Native package checks](https://github.com/Linkek/FindWiz/actions/runs/48802813699)
 
 The live Windows index moved to D:. A content digest over all entries and roots matched before and after the move. The SQLite database fell from 6,124,720,128 to 3,797,303,296 bytes. NTFS compression used 1,507,028,992 bytes on disk immediately after migration. C: had 18,630,930,432 bytes available after the verified source copy was retired.
+
+## BatchRouter suite migration
+
+- [ ] F40 Migrate the product, consume CoreWiz, verify the installers and publish the next release. The suite checklist is maintained in [CoreWiz](https://github.com/BatchRouter/CoreWiz/blob/dev/.fleet/wiz-suite.md).
