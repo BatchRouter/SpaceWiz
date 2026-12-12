@@ -11,19 +11,28 @@
   · <a href="#keyboard-shortcuts">Keyboard shortcuts</a>
   · <a href="#the-wiz-family">The Wiz family</a>
 </p>
-<p align="center"><img src="site/assets/social-card.png" width="720" alt="SpaceWiz disk space analyzer for Windows, macOS, and Linux, illustrated with a teal disk map."></p>
-
-Every drive eventually fills up with *something*: a forgotten game install, a 40 GB folder of screen recordings, a browser cache that has quietly been eating snacks for three years. SpaceWiz draws your disk as a map of nested blocks, where bigger blocks mean bigger files, so the culprit is usually the first thing you see.
-
-| 🗺️ [Explorer](#explore-a-drive) | 🧹 [Cleaner](#review-caches) | 📦 [Installed apps](#manage-installed-apps) |
-| --- | --- | --- |
-| Follow large folders and files in a live, nested disk map. | Preview old cache files and choose what to clear. | Compare app sizes and review how each app can be removed. |
 
 <a name="download"></a>
 
 ## Install
 
-Every package has the desktop app and the [terminal scanner](#terminal-scanner). Pick your system and go.
+Copy, paste, done. Each command downloads the latest release, checks it against the release’s SHA-256 manifest, and installs SpaceWiz for your account with no admin prompt.
+
+**Windows** (PowerShell):
+
+```powershell
+irm https://linkek.github.io/SpaceWiz/install.ps1 | iex
+```
+
+**macOS and Linux** (terminal):
+
+```sh
+curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh
+```
+
+That’s it: you get the desktop app and the [terminal scanner](#terminal-scanner). The installers are short and readable ([install.ps1](install.ps1), [install.sh](install.sh)), so feel free to read them first. Want a specific version, the setup wizard, or a manual download? Read on.
+
+### Downloads
 
 | System | Install | Portable |
 | --- | --- | --- |
@@ -38,14 +47,22 @@ Every package has the desktop app and the [terminal scanner](#terminal-scanner).
 
 ### Scripted installation
 
-Prefer a one-liner? Download the script for your system and compare its hash with the release manifest before you run it. The scripts install the latest release by default and check the package they download against the same manifest.
+The quick-install commands above fetch these same scripts. You can also download a script from the release, compare its hash with the release manifest, and run it yourself. Either way, the script installs the latest release by default and checks the package it downloads against the same manifest.
 
 | System | Script | Run after downloading |
 | --- | --- | --- |
 | Windows x64 | [install.ps1](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.ps1) | `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` |
 | macOS and Linux | [install.sh](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.sh) | `sh ./install.sh` |
 
-To pick a specific release, pass `-Version v0.4.0` on Windows or `--version v0.4.0` on macOS and Linux. On Windows, pass `-Interactive` to see the setup wizard.
+**Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
+
+```powershell
+& ([scriptblock]::Create((irm https://linkek.github.io/SpaceWiz/install.ps1))) -Version v0.4.0 -Interactive
+```
+
+Or set `$env:SPACEWIZ_VERSION = 'v0.4.0'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh -s -- --version v0.4.0`.
+
+**“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
 On Linux, the shell installer adds a desktop launcher and puts the executables in `~/.local/bin`. On macOS, it installs the app in `~/Applications` and links the terminal scanner into `~/.local/bin`.
 
@@ -69,6 +86,16 @@ install -Dm644 share/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg ~/.lo
 ```
 
 </details>
+
+## What it does
+
+<p align="center"><img src="site/assets/social-card.png" width="720" alt="SpaceWiz disk space analyzer for Windows, macOS, and Linux, illustrated with a teal disk map."></p>
+
+Every drive eventually fills up with *something*: a forgotten game install, a 40 GB folder of screen recordings, a browser cache that has quietly been eating snacks for three years. SpaceWiz draws your disk as a map of nested blocks, where bigger blocks mean bigger files, so the culprit is usually the first thing you see.
+
+| 🗺️ [Explorer](#explore-a-drive) | 🧹 [Cleaner](#review-caches) | 📦 [Installed apps](#manage-installed-apps) |
+| --- | --- | --- |
+| Follow large folders and files in a live, nested disk map. | Preview old cache files and choose what to clear. | Compare app sizes and review how each app can be removed. |
 
 ## Explore a drive
 
