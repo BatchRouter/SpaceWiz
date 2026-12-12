@@ -57,10 +57,10 @@ The quick-install commands above fetch these same scripts. You can also download
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://linkek.github.io/SpaceWiz/install.ps1))) -Version v0.4.0 -Interactive
+& ([scriptblock]::Create((irm https://linkek.github.io/SpaceWiz/install.ps1))) -Version v0.4.1 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.4.0'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh -s -- --version v0.4.0`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.4.1'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh -s -- --version v0.4.1`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
@@ -187,7 +187,7 @@ Entries without a supported direct removal method are marked **Unavailable** and
 
 No window? No problem. The terminal scanner answers the big question, *how much is in here?*, in plain `key=value` lines that are easy to read and easy to script.
 
-It goes by two names: **`spacewiz-scan`** and the Wiz family shortcut **`swz`**. They’re the same scanner, so use whichever your fingers prefer. `swz` ships with releases after v0.4.0. Older releases only have `spacewiz-scan`.
+It goes by two names: **`spacewiz-scan`** and the Wiz family shortcut **`swz`**. They’re the same scanner, so use whichever your fingers prefer. `swz` ships with v0.4.1 and later. Older releases only have `spacewiz-scan`.
 
 ```sh
 swz "$HOME"
