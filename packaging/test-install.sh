@@ -18,7 +18,7 @@ export INSTALL_TEST_MANIFEST="$fixture/SHA256SUMS.txt"
 cat > "$fixture/tools/curl" <<'SH'
 #!/bin/sh
 set -eu
-base=https://github.com/Linkek/SpaceWiz/releases/${INSTALL_TEST_RELEASE}
+base=https://github.com/BatchRouter/SpaceWiz/releases/${INSTALL_TEST_RELEASE}
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --disable|-fLsS) shift ;;
@@ -67,11 +67,13 @@ case "$asset" in
         grep -Fx "Exec=\"$HOME/.local/bin/spacewiz\"" "$launcher"
         cmp "$repo/assets/spacewiz.svg" "$XDG_DATA_HOME/icons/hicolor/scalable/apps/$desktop.svg"
         cmp "$repo/LICENSE" "$XDG_DATA_HOME/doc/spacewiz/LICENSE"
+        cmp "$repo/NOTICE" "$XDG_DATA_HOME/doc/spacewiz/NOTICE"
         [[ -x "$HOME/.local/bin/spacewiz" && -x "$HOME/.local/bin/swz" ]]
         ;;
     *.dmg)
         app="$HOME/Applications/SpaceWiz.app"
         codesign --verify --deep --strict "$app"
+        cmp "$repo/NOTICE" "$app/Contents/Resources/NOTICE"
         [[ "$(readlink "$HOME/.local/bin/spacewiz-scan")" == "$app/Contents/MacOS/spacewiz-scan" ]]
         [[ "$(readlink "$HOME/.local/bin/swz")" == "$app/Contents/MacOS/swz" ]]
         ;;

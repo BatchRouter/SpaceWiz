@@ -20,11 +20,11 @@ install -Dm 644 "$portable/share/applications/$desktop.desktop" "$deb/usr/share/
 install -Dm 644 "$portable/share/icons/hicolor/scalable/apps/$desktop.svg" \
     "$deb/usr/share/icons/hicolor/scalable/apps/$desktop.svg"
 install -m 644 "$portable/LICENSE" "$docs/copyright"
-install -m 644 "$portable/THIRD-PARTY-NOTICES.txt" "$portable/COPYRIGHT-library.html" "$docs/"
+install -m 644 "$portable/NOTICE" "$portable/THIRD-PARTY-NOTICES.txt" "$portable/COPYRIGHT-library.html" "$docs/"
 
 cat > "$stage/debian/control" <<'CONTROL'
 Source: spacewiz
-Maintainer: SpaceWiz contributors <Linkek@users.noreply.github.com>
+Maintainer: BatchRouter <Linkek@users.noreply.github.com>
 
 Package: spacewiz
 Architecture: amd64
@@ -39,8 +39,8 @@ Version: $version
 Architecture: amd64
 Section: utils
 Priority: optional
-Maintainer: SpaceWiz contributors <Linkek@users.noreply.github.com>
-Homepage: https://linkek.github.io/SpaceWiz/
+Maintainer: BatchRouter <Linkek@users.noreply.github.com>
+Homepage: https://batchrouter.github.io/SpaceWiz/
 Depends: $dependencies, libegl1, libgl1, libwayland-client0, libwayland-cursor0, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libxrandr2, xdg-utils
 Recommends: libgl1-mesa-dri
 Description: Explore disk usage with an interactive treemap

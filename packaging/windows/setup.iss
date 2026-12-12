@@ -12,10 +12,10 @@
 AppId={{0DFE5C9D-E1B1-4E17-AE1C-80C6D190FEB1}
 AppName=SpaceWiz
 AppVersion={#Version}
-AppPublisher=SpaceWiz contributors
-AppPublisherURL=https://linkek.github.io/SpaceWiz/
-AppSupportURL=https://github.com/Linkek/SpaceWiz/issues
-AppUpdatesURL=https://github.com/Linkek/SpaceWiz/releases
+AppPublisher=BatchRouter
+AppPublisherURL=https://batchrouter.com
+AppSupportURL=https://github.com/BatchRouter/SpaceWiz/issues
+AppUpdatesURL=https://github.com/BatchRouter/SpaceWiz/releases
 DefaultDirName={localappdata}\Programs\SpaceWiz
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -39,6 +39,7 @@ Source: "{#PackageDir}\spacewiz.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\spacewiz-scan.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\swz.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PackageDir}\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\COPYRIGHT-library.html"; DestDir: "{app}"; Flags: ignoreversion
 

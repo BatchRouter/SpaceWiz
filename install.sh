@@ -10,7 +10,7 @@ usage() {
     printf '%s\n' 'Usage: sh install.sh [--version vX.Y.Z]'
 }
 
-base=https://github.com/Linkek/SpaceWiz/releases
+base=https://github.com/BatchRouter/SpaceWiz/releases
 source=$base/latest/download
 case "$#" in
     0) ;;
@@ -111,14 +111,21 @@ case "$asset" in
                 fail "The package does not contain a regular file at $file."
             fi
         done
-        # Releases before the swz shortcut ship only spacewiz-scan.
+        # Older releases can omit the shortcut and project notice.
+        members=$(tar -tzf "$scratch/$asset")
         shortcut=
-        if tar -tzf "$scratch/$asset" | grep -qx 'swz'; then
+        if printf '%s\n' "$members" | grep -qx 'swz'; then
             tar -xzf "$scratch/$asset" -C "$payload" swz
             if [ ! -f "$payload/swz" ] || [ -L "$payload/swz" ]; then
                 fail 'The package does not contain a regular file at swz.'
             fi
             shortcut=$payload/swz
+        fi
+        if printf '%s\n' "$members" | grep -qx 'NOTICE'; then
+            tar -xzf "$scratch/$asset" -C "$payload" NOTICE
+            if [ ! -f "$payload/NOTICE" ] || [ -L "$payload/NOTICE" ]; then
+                fail 'The package does not contain a regular file at NOTICE.'
+            fi
         fi
 
         executable=$(printf '%s\n' "$bin/spacewiz" |
@@ -137,6 +144,7 @@ case "$asset" in
         if [ -n "$shortcut" ]; then install -m 755 "$shortcut" "$bin/"; fi
         install -m 644 "$payload/$icon" "$data/icons/hicolor/scalable/apps/"
         install -m 644 "$payload/LICENSE" "$payload/THIRD-PARTY-NOTICES.txt" "$payload/COPYRIGHT-library.html" "$data/doc/spacewiz/"
+        if [ -f "$payload/NOTICE" ]; then install -m 644 "$payload/NOTICE" "$data/doc/spacewiz/"; fi
         install -m 644 "$scratch/launcher.desktop" "$data/applications/$desktop.desktop"
         printf 'SpaceWiz is available from the application menu or at %s/spacewiz.\n' "$bin"
         ;;

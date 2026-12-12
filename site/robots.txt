@@ -2,4 +2,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://linkek.github.io/SpaceWiz/sitemap.xml
+Sitemap: https://batchrouter.github.io/SpaceWiz/sitemap.xml

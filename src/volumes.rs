@@ -241,13 +241,7 @@ struct LinuxMount<'a> {
 #[cfg(target_os = "linux")]
 impl LinuxMount<'_> {
     fn is_network(&self) -> bool {
-        network_filesystem(self.filesystem)
-            || (matches!(self.filesystem, b"9p" | b"drvfs")
-                && (self.source.starts_with(b"//") || self.source.starts_with(b"\\134\\134")))
-            || (self.filesystem == b"fuse"
-                && [b"sshfs#".as_slice(), b"curlftpfs#", b"davfs#"]
-                    .iter()
-                    .any(|prefix| self.source.starts_with(prefix)))
+        wiz_mounts::is_network_linux_mount(self.filesystem, self.source)
     }
 }
 
@@ -262,7 +256,9 @@ fn mountinfo_entries(mounts: &[u8]) -> impl Iterator<Item = LinuxMount<'_>> {
         if separator < 6 || fields.len() <= separator + 2 {
             return None;
         }
-        let path = PathBuf::from(OsString::from_vec(unescape_mount(fields[4])));
+        let path = PathBuf::from(OsString::from_vec(wiz_mounts::decode_mount_field(
+            fields[4],
+        )));
         if !path.is_absolute() {
             return None;
         }
@@ -274,34 +270,6 @@ fn mountinfo_entries(mounts: &[u8]) -> impl Iterator<Item = LinuxMount<'_>> {
             source: fields[separator + 2],
         })
     })
-}
-
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-fn network_filesystem(filesystem: &[u8]) -> bool {
-    matches!(
-        filesystem.strip_prefix(b"fuse.").unwrap_or(filesystem),
-        b"nfs"
-            | b"nfs4"
-            | b"cifs"
-            | b"smbfs"
-            | b"smb3"
-            | b"smbnetfs"
-            | b"afpfs"
-            | b"sshfs"
-            | b"davfs"
-            | b"davfs2"
-            | b"webdav"
-            | b"curlftpfs"
-            | b"rclone"
-            | b"s3fs"
-            | b"gcsfuse"
-            | b"ceph"
-            | b"glusterfs"
-            | b"afs"
-            | b"coda"
-            | b"lustre"
-            | b"orangefs"
-    )
 }
 
 #[cfg(target_os = "linux")]
@@ -452,31 +420,6 @@ fn local_linux_mount(mounts: &[u8], path: &Path) -> bool {
     local
 }
 
-#[cfg(target_os = "linux")]
-fn unescape_mount(value: &[u8]) -> Vec<u8> {
-    let mut decoded = Vec::with_capacity(value.len());
-    let mut index = 0;
-    while index < value.len() {
-        if value[index] == b'\\'
-            && value
-                .get(index + 1..index + 4)
-                .is_some_and(|octal| octal.iter().all(|byte| matches!(byte, b'0'..=b'7')))
-        {
-            let byte = (value[index + 1] - b'0') as u16 * 64
-                + (value[index + 2] - b'0') as u16 * 8
-                + (value[index + 3] - b'0') as u16;
-            if let Ok(byte) = u8::try_from(byte) {
-                decoded.push(byte);
-                index += 4;
-                continue;
-            }
-        }
-        decoded.push(value[index]);
-        index += 1;
-    }
-    decoded
-}
-
 #[cfg(target_os = "macos")]
 pub fn list() -> Vec<Volume> {
     macos_volumes(cached_macos_mounts())
@@ -529,7 +472,8 @@ fn macos_mount(
     ) {
         return None;
     }
-    let is_network = network_filesystem(filesystem) || flags & libc::MNT_LOCAL as u32 == 0;
+    let is_network =
+        wiz_mounts::is_network_filesystem(filesystem) || flags & libc::MNT_LOCAL as u32 == 0;
     let label = if path == Path::new("/") {
         "Filesystem /".into()
     } else if path == Path::new("/System/Volumes/Data") {
@@ -651,7 +595,11 @@ mod tests {
     fn preserves_non_utf8_names_and_mount_escapes() {
         let volumes = linux_mounts(b"1 0 8:2 / /media/a\\134b\\377 rw - ext4 /dev/sdb1 rw\n");
         assert_eq!(volumes[1].path.as_os_str().as_bytes(), b"/media/a\\b\xff");
-        assert_eq!(unescape_mount(b"bad\\999\\777"), b"bad\\999\\777");
+        let malformed = linux_mounts(b"1 0 8:2 / /media/bad\\999\\777 rw - ext4 /dev/sdb1 rw\n");
+        assert_eq!(
+            malformed[1].path.as_os_str().as_bytes(),
+            b"/media/bad\\999\\777"
+        );
     }
 
     #[test]
