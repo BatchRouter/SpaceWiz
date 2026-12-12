@@ -11,35 +11,26 @@
   · <a href="#keyboard-shortcuts">Keyboard shortcuts</a>
   · <a href="#the-wiz-family">The Wiz family</a>
 </p>
-<p align="center"><img src="site/assets/social-card.png" width="720" alt="SpaceWiz disk space analyzer for Windows, macOS, and Linux, illustrated with a teal disk map."></p>
-
-Every drive eventually fills up with *something*: a forgotten game install, a 40 GB folder of screen recordings, a browser cache that has quietly been eating snacks for three years. SpaceWiz draws your disk as a map of nested blocks, where bigger blocks mean bigger files, so the culprit is usually the first thing you see.
-
-| 🗺️ [Explorer](#explore-a-drive) | 🧹 [Cleaner](#review-caches) | 📦 [Installed apps](#manage-installed-apps) |
-| --- | --- | --- |
-| Follow large folders and files in a live, nested disk map. | Preview old cache files and choose what to clear. | Compare app sizes and review how each app can be removed. |
 
 <a name="download"></a>
 
 ## Install
 
-Every package has the desktop app and the [terminal scanner](#terminal-scanner). Pick your system and go.
+Copy, paste, done. Each command downloads the latest release, checks it against the release’s SHA-256 manifest, and installs SpaceWiz for your account with no admin prompt.
 
-### Quick install on Windows
-
-Paste this into PowerShell. It works in the Windows PowerShell 5.1 that comes with Windows and in PowerShell 7:
+**Windows** (PowerShell):
 
 ```powershell
 irm https://linkek.github.io/SpaceWiz/install.ps1 | iex
 ```
 
-It downloads the setup EXE from the latest release, checks it against the release’s SHA-256 manifest, and installs SpaceWiz for your account with no admin prompt. The [script](install.ps1) is short and readable, so feel free to read it first.
-
-On macOS or Linux, the shell installer works the same way:
+**macOS and Linux** (terminal):
 
 ```sh
 curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh
 ```
+
+That’s it: you get the desktop app and the [terminal scanner](#terminal-scanner). The installers are short and readable ([install.ps1](install.ps1), [install.sh](install.sh)), so feel free to read them first. Want a specific version, the setup wizard, or a manual download? Read on.
 
 ### Downloads
 
@@ -95,6 +86,16 @@ install -Dm644 share/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg ~/.lo
 ```
 
 </details>
+
+## What it does
+
+<p align="center"><img src="site/assets/social-card.png" width="720" alt="SpaceWiz disk space analyzer for Windows, macOS, and Linux, illustrated with a teal disk map."></p>
+
+Every drive eventually fills up with *something*: a forgotten game install, a 40 GB folder of screen recordings, a browser cache that has quietly been eating snacks for three years. SpaceWiz draws your disk as a map of nested blocks, where bigger blocks mean bigger files, so the culprit is usually the first thing you see.
+
+| 🗺️ [Explorer](#explore-a-drive) | 🧹 [Cleaner](#review-caches) | 📦 [Installed apps](#manage-installed-apps) |
+| --- | --- | --- |
+| Follow large folders and files in a live, nested disk map. | Preview old cache files and choose what to clear. | Compare app sizes and review how each app can be removed. |
 
 ## Explore a drive
 
