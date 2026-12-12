@@ -245,7 +245,7 @@ cd SpaceWiz
 
 ### Windows
 
-Install [Visual Studio C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with **Desktop development with C++** and a Windows SDK. Start PowerShell in the cloned repository.
+Install [Microsoft C++ Build Tools](https://learn.microsoft.com/en-us/cpp/overview/acquire-msvc) with **Desktop development with C++** and a Windows SDK. Start PowerShell in the cloned repository.
 
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-msvc
