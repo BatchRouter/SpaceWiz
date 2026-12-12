@@ -138,7 +138,9 @@
         <div class="download-grid">
           <article class="download-card">
             <h3>Windows x64</h3>
-            <p>Run the setup program or extract the portable ZIP and open <code>spacewiz.exe</code>.</p>
+            <p>Paste this into PowerShell. It downloads the setup, checks its SHA-256 hash, and installs SpaceWiz for your account.</p>
+            <pre class="install-command"><code>irm https://linkek.github.io/SpaceWiz/install.ps1 | iex</code></pre>
+            <p>Or run the setup program, or extract the portable ZIP and open <code>spacewiz.exe</code>.</p>
             <div class="download-options">
               <a class="download-button download-primary" href="https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe">Windows setup <span>EXE</span></a>
               <a class="download-button" href="https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip">Portable ZIP <span>ZIP</span></a>
@@ -166,7 +168,8 @@
           </article>
           <article class="download-card">
             <h3>Install from a terminal</h3>
-            <p>Download the script for your system and run it from PowerShell or a shell.</p>
+            <p>On macOS or Linux, paste this into a terminal. On Windows, use the PowerShell command above. You can also download a script and run it yourself.</p>
+            <pre class="install-command"><code>curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh</code></pre>
             <div class="download-options">
               <a class="download-button" href="https://github.com/Linkek/SpaceWiz/releases/latest/download/install.ps1">PowerShell installer for Windows <span>PS1</span></a>
               <a class="download-button" href="https://github.com/Linkek/SpaceWiz/releases/latest/download/install.sh">Shell installer for macOS and Linux <span>SH</span></a>

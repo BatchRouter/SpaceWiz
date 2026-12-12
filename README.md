@@ -25,6 +25,24 @@ Every drive eventually fills up with *something*: a forgotten game install, a 40
 
 Every package has the desktop app and the [terminal scanner](#terminal-scanner). Pick your system and go.
 
+### Quick install on Windows
+
+Paste this into PowerShell. It works in the Windows PowerShell 5.1 that comes with Windows and in PowerShell 7:
+
+```powershell
+irm https://linkek.github.io/SpaceWiz/install.ps1 | iex
+```
+
+It downloads the setup EXE from the latest release, checks it against the release’s SHA-256 manifest, and installs SpaceWiz for your account with no admin prompt. The [script](install.ps1) is short and readable, so feel free to read it first.
+
+On macOS or Linux, the shell installer works the same way:
+
+```sh
+curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh
+```
+
+### Downloads
+
 | System | Install | Portable |
 | --- | --- | --- |
 | Windows x64 | [Setup EXE](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe) | [ZIP](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip) |
@@ -38,14 +56,22 @@ Every package has the desktop app and the [terminal scanner](#terminal-scanner).
 
 ### Scripted installation
 
-Prefer a one-liner? Download the script for your system and compare its hash with the release manifest before you run it. The scripts install the latest release by default and check the package they download against the same manifest.
+The quick-install commands above fetch these same scripts. You can also download a script from the release, compare its hash with the release manifest, and run it yourself. Either way, the script installs the latest release by default and checks the package it downloads against the same manifest.
 
 | System | Script | Run after downloading |
 | --- | --- | --- |
 | Windows x64 | [install.ps1](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.ps1) | `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` |
 | macOS and Linux | [install.sh](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.sh) | `sh ./install.sh` |
 
-To pick a specific release, pass `-Version v0.4.0` on Windows or `--version v0.4.0` on macOS and Linux. On Windows, pass `-Interactive` to see the setup wizard.
+**Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
+
+```powershell
+& ([scriptblock]::Create((irm https://linkek.github.io/SpaceWiz/install.ps1))) -Version v0.4.0 -Interactive
+```
+
+Or set `$env:SPACEWIZ_VERSION = 'v0.4.0'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh -s -- --version v0.4.0`.
+
+**“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
 On Linux, the shell installer adds a desktop launcher and puts the executables in `~/.local/bin`. On macOS, it installs the app in `~/Applications` and links the terminal scanner into `~/.local/bin`.
 

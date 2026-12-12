@@ -863,6 +863,20 @@ code {
   overflow-wrap: anywhere;
 }
 
+.install-command {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #102019;
+  color: #dff7ea;
+  user-select: all;
+}
+
+.install-command code {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 .download-options {
   margin-top: 18px;
 }
