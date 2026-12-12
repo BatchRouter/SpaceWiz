@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" id="top">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101818">
   <title>SpaceWiz – Disk Space Analyzer for Windows, macOS &amp; Linux</title>
   <meta name="description" content="Find what is using your disk space with SpaceWiz, a free visual disk space analyzer for Windows, macOS, and Linux. Inspect folders, review caches, and manage apps.">
+  <meta name="author" content="BatchRouter">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://batchrouter.github.io/SpaceWiz/">
   <link rel="icon" type="image/svg+xml" href="assets/spacewiz.svg">
@@ -49,10 +50,11 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <nav class="nav shell" aria-label="Main navigation">
-      <a class="brand" href="#" aria-label="SpaceWiz home"><img src="assets/spacewiz.svg" width="34" height="34" alt=""><span>SpaceWiz</span></a>
+      <a class="brand" href="#top" aria-label="SpaceWiz home"><img src="assets/spacewiz.svg" width="36" height="36" alt=""><span>SpaceWiz</span></a>
       <div class="nav-links">
-        <a class="desktop-nav" href="#how-it-works">How it works</a>
-        <a class="desktop-nav" href="#tools">Tools</a>
+        <a class="desktop-nav" href="#how-it-works">Features</a>
+        <a class="desktop-nav" href="#research">Research</a>
+        <a class="desktop-nav" href="#terminal">CLI</a>
         <a href="https://batchrouter.github.io/StartWiz/">StartWiz</a>
         <a class="nav-download" href="#download">Download</a>
       </div>
@@ -133,6 +135,42 @@
       </div>
     </section>
 
+    <section class="research-section shell section-space" id="research" aria-labelledby="research-title">
+      <div class="section-intro">
+        <h2 id="research-title">Research and benchmarks</h2>
+        <p>Development used synthetic fixtures and isolated filesystem tests to improve large-folder navigation and check scan correctness.</p>
+      </div>
+      <dl class="research-grid">
+        <div><dt>Open a million-entry folder</dt><dd><strong>259 ms → 0.076 ms</strong><span>UI thread time. Entries were ready in 249 ms in the updated build.</span></dd></div>
+        <div><dt>Scan 50,000 files in 100 directories</dt><dd><strong>14.8 ms → 11.3 ms</strong><span>Eight workers and warm filesystem cache in both builds.</span></dd></div>
+        <div><dt>Verify the 0.5.0 release scanner</dt><dd><strong>45 fixture scans</strong><span>Compared with an independent filesystem walk on each of four native build targets.</span></dd></div>
+      </dl>
+      <p class="research-note">Timings compare 0.3.2 and 0.3.3 release builds on one Windows machine. Explorer timings exclude rendering. The 0.5.0 release verification is a separate correctness check.</p>
+      <div class="release-links">
+        <a href="https://github.com/BatchRouter/SpaceWiz/blob/dev/docs/research.md">Development and verification</a>
+        <a href="https://github.com/BatchRouter/SpaceWiz/blob/dev/docs/release-audit-0.3.3.md#measured-on-windows">Fixture timings and method</a>
+        <a href="https://github.com/BatchRouter/SpaceWiz/actions/runs/49008723678">Native release job logs</a>
+      </div>
+    </section>
+
+    <section class="terminal-section" id="terminal" aria-labelledby="terminal-title">
+      <div class="shell terminal-layout">
+        <div class="section-intro">
+          <h2 id="terminal-title">Scan from the terminal</h2>
+          <p>Run <code>swz</code> or <code>spacewiz-scan</code> to get file counts, logical bytes, elapsed time, and errors in plain text.</p>
+          <p><a href="https://github.com/BatchRouter/SpaceWiz#terminal-scanner">Terminal scanner guide</a></p>
+        </div>
+        <div class="terminal-panel">
+          <p id="cli-macos-linux">macOS and Linux</p>
+          <pre tabindex="0" role="region" aria-labelledby="cli-macos-linux"><code>swz "$HOME"
+swz --threads 1 /var</code></pre>
+          <p id="cli-windows">Windows PowerShell</p>
+          <pre tabindex="0" role="region" aria-labelledby="cli-windows"><code>swz 'C:\'
+spacewiz-scan --threads 1 'C:\Users'</code></pre>
+        </div>
+      </div>
+    </section>
+
     <section class="download-section section-space" id="download" aria-labelledby="download-title">
       <div class="shell">
         <div class="download-heading"><div><h2 id="download-title">Download SpaceWiz.</h2></div><p>Version <strong>0.5.0</strong><br>Free native app and terminal scanner.</p></div>
@@ -140,11 +178,12 @@
           <article class="download-card">
             <h3>Windows x64</h3>
             <p>Paste this into PowerShell. It downloads the setup, checks its SHA-256 hash, and installs SpaceWiz for your account.</p>
-            <pre class="install-command"><code>irm https://batchrouter.github.io/SpaceWiz/install.ps1 | iex</code></pre>
+            <pre class="install-command" tabindex="0" role="region" aria-label="PowerShell install command"><code>irm https://batchrouter.github.io/SpaceWiz/install.ps1 | iex</code></pre>
             <p>Or run the setup program, or extract the portable ZIP and open <code>spacewiz.exe</code>.</p>
             <div class="download-options">
               <a class="download-button download-primary" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe">Windows setup <span>EXE</span></a>
               <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip">Portable ZIP <span>ZIP</span></a>
+              <a class="download-button" href="https://batchrouter.github.io/StartWiz/#product-space">Install with Scoop <span>StartWiz</span></a>
             </div>
           </article>
           <article class="download-card">
@@ -170,7 +209,7 @@
           <article class="download-card">
             <h3>Install from a terminal</h3>
             <p>On macOS or Linux, paste this into a terminal. On Windows, use the PowerShell command above. You can also download a script and run it yourself.</p>
-            <pre class="install-command"><code>curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh</code></pre>
+            <pre class="install-command" tabindex="0" role="region" aria-label="Shell install command"><code>curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh</code></pre>
             <div class="download-options">
               <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.ps1">PowerShell installer for Windows <span>PS1</span></a>
               <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.sh">Shell installer for macOS and Linux <span>SH</span></a>
@@ -179,16 +218,16 @@
         </div>
         <div class="release-links"><a href="https://github.com/BatchRouter/SpaceWiz/releases/latest">Release notes</a><a href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a><a href="https://github.com/BatchRouter/SpaceWiz#build-from-source">Build from source</a><a href="https://github.com/BatchRouter/SpaceWiz#terminal-scanner">Terminal scanner</a></div>
         <div class="setup-notes">
-          <details><summary>Opening the macOS download</summary><p>The macOS app bundles are unsigned and unnotarized. macOS may ask you to review the downloaded app before opening it. Follow Apple’s current guidance and only open a download you trust. <a href="https://support.apple.com/en-us/102445">Apple’s guide to opening downloaded apps</a></p></details>
+          <details><summary>Opening the macOS download</summary><p>The macOS app bundles are signed ad hoc and ship without Apple notarization. macOS may ask you to review the downloaded app before opening it. <a href="https://support.apple.com/en-us/102445">Apple’s guide to opening downloaded apps</a></p></details>
           <details><summary>Windows or Linux setup help</summary><p>If Windows reports a missing <code>VCRUNTIME140.dll</code>, install Microsoft’s Visual C++ x64 Redistributable. Linux needs a working OpenGL/EGL setup under Wayland or X11. If X11 reports a missing <code>libxkbcommon-x11.so</code>, install <code>libxkbcommon-x11-0</code> on Ubuntu or Debian. If your desktop has no file picker portal, enter a path under New scan. <a href="https://github.com/BatchRouter/SpaceWiz#install">Read the setup notes</a></p></details>
         </div>
       </div>
     </section>
     <aside class="companion shell" aria-labelledby="companion-title">
-      <div><h2 id="companion-title">Looking for a file by name?</h2><p>SearchWiz indexes the folders you choose and searches them from your desktop or terminal.</p></div>
-      <a href="https://batchrouter.github.io/SearchWiz/">Explore SearchWiz <span aria-hidden="true">↗</span></a>
+      <div><h2 id="companion-title">The Wiz family</h2><p>Find files by name with SearchWiz. Copy files and verify their contents with CopyWiz.</p></div>
+      <div class="companion-links"><a href="https://batchrouter.github.io/StartWiz/">All tools on StartWiz</a><a href="https://batchrouter.github.io/SearchWiz/">SearchWiz</a><a href="https://batchrouter.github.io/CopyWiz/">CopyWiz</a></div>
     </aside>
   </main>
-  <footer class="site-footer shell"><a class="brand" href="#"><img src="assets/spacewiz.svg" width="30" height="30" alt=""><span>SpaceWiz</span></a><div><a href="https://github.com/BatchRouter/SpaceWiz">Source on GitHub</a><a href="https://github.com/BatchRouter/SpaceWiz/issues">Report an issue</a><a href="https://github.com/BatchRouter/SpaceWiz/blob/main/LICENSE">Apache 2.0 license</a></div><p class="license-note">Made by <a href="https://batchrouter.com">BatchRouter</a>.</p></footer>
+  <footer class="site-footer shell"><a class="brand" href="#top"><img src="assets/spacewiz.svg" width="30" height="30" alt=""><span>SpaceWiz</span></a><div><a href="https://github.com/BatchRouter/SpaceWiz">Source on GitHub</a><a href="https://github.com/BatchRouter/SpaceWiz/issues">Report an issue</a><a href="https://github.com/BatchRouter/SpaceWiz/blob/main/LICENSE">Apache 2.0 license</a></div><p class="license-note">Made by <a href="https://batchrouter.com">BatchRouter</a>.</p></footer>
 </body>
 </html>
