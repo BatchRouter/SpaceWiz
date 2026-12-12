@@ -80,4 +80,4 @@ The live Windows index moved to D:. A content digest over all entries and roots 
 
 ## BatchRouter suite migration
 
-- [ ] F40 Migrate the product, consume CoreWiz, verify the installers and publish the next release. The suite checklist is maintained in [CoreWiz](https://github.com/BatchRouter/CoreWiz/blob/dev/.fleet/wiz-suite.md).
+- [x] F40 Transferred SpaceWiz to BatchRouter and published [0.5.0](https://github.com/BatchRouter/SpaceWiz/releases/tag/v0.5.0) from main. The product uses the shared CoreWiz UI and mount crates. [Native release checks](https://github.com/BatchRouter/SpaceWiz/actions/runs/49008723678) passed on Windows, Linux, Intel Mac and Apple Silicon. All 13 public downloads matched the release manifest or its GitHub digest. The deployed [product site](https://batchrouter.github.io/SpaceWiz/) links to BatchRouter and StartWiz, and both public scripts match their release assets. [Suite checklist](https://github.com/BatchRouter/CoreWiz/blob/dev/.fleet/wiz-suite.md)
