@@ -45,6 +45,16 @@ You can review the installer source before running it. [PowerShell installer](in
 - **macOS.** Open a DMG and drag SpaceWiz into Applications, or extract the tar archive and open `SpaceWiz.app`.
 - **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`.
 
+### Scoop for Windows x64
+
+If you already use [Scoop](https://scoop.sh/), install SpaceWiz from the published StartWiz manifest. It pins the release and provides a Start menu shortcut and both scanner commands.
+
+```powershell
+scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/spacewiz.json
+```
+
+[StartWiz install options](https://batchrouter.github.io/StartWiz/#product-space)
+
 ### Scripted installation
 
 The quick-install commands above fetch these same scripts. You can also download a script from the release, compare its hash with the release manifest, and run it yourself. Either way, the script installs the latest release by default and checks the package it downloads against the same manifest.
