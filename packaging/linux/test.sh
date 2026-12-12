@@ -16,6 +16,7 @@ sudo apt-get install -y "$deb"
 desktop-file-validate "/usr/share/applications/$desktop.desktop"
 cmp "$repo/assets/spacewiz.svg" "/usr/share/icons/hicolor/scalable/apps/$desktop.svg"
 cmp "$repo/LICENSE" /usr/share/doc/spacewiz/copyright
+cmp "$repo/NOTICE" /usr/share/doc/spacewiz/NOTICE
 [[ -s /usr/share/doc/spacewiz/THIRD-PARTY-NOTICES.txt && -s /usr/share/doc/spacewiz/COPYRIGHT-library.html ]]
 [[ "$(/usr/bin/spacewiz-scan --version)" == "spacewiz-scan $version" ]]
 python3 "$repo/scripts/check-scanner.py" /usr/bin/spacewiz-scan

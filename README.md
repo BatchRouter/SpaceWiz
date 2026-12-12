@@ -2,14 +2,14 @@
 <p align="center"><strong>Your disk is full. SpaceWiz knows why.</strong></p>
 <p align="center">
   Scan a whole drive, click the biggest block, and watch the mystery solve itself.<br>
-  A fast, native Rust app for Windows, Linux, and macOS, with a terminal scanner called <code>swz</code>.
+  A native Rust app for Windows, Linux, and macOS from <a href="https://batchrouter.com">BatchRouter</a>, with a terminal scanner called <code>swz</code>.
 </p>
 <p align="center">
-  <a href="https://github.com/Linkek/SpaceWiz/releases/latest"><strong>Download SpaceWiz</strong></a>
-  · <a href="https://linkek.github.io/SpaceWiz/">Try the disk map demo</a>
+  <a href="https://github.com/BatchRouter/SpaceWiz/releases/latest"><strong>Download SpaceWiz</strong></a>
+  · <a href="https://batchrouter.github.io/SpaceWiz/">Try the disk map demo</a>
   · <a href="#terminal-scanner">Terminal scanner</a>
   · <a href="#keyboard-shortcuts">Keyboard shortcuts</a>
-  · <a href="#the-wiz-family">The Wiz family</a>
+  · <a href="https://batchrouter.github.io/StartWiz/">StartWiz</a>
 </p>
 
 <a name="download"></a>
@@ -21,13 +21,13 @@ Copy, paste, done. Each command downloads the latest release, checks it against 
 **Windows** (PowerShell):
 
 ```powershell
-irm https://linkek.github.io/SpaceWiz/install.ps1 | iex
+irm https://batchrouter.github.io/SpaceWiz/install.ps1 | iex
 ```
 
 **macOS and Linux** (terminal):
 
 ```sh
-curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh
+curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh
 ```
 
 That’s it: you get the desktop app and the [terminal scanner](#terminal-scanner). The installers are short and readable ([install.ps1](install.ps1), [install.sh](install.sh)), so feel free to read them first. Want a specific version, the setup wizard, or a manual download? Read on.
@@ -36,10 +36,10 @@ That’s it: you get the desktop app and the [terminal scanner](#terminal-scanne
 
 | System | Install | Portable |
 | --- | --- | --- |
-| Windows x64 | [Setup EXE](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe) | [ZIP](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip) |
-| macOS with Apple Silicon | [Universal DMG](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Apple Silicon DMG](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-macos-apple-silicon.dmg) | [Apple Silicon tar archive](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-aarch64-apple-darwin.tar.gz) |
-| macOS with Intel | [Universal DMG](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Intel DMG](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-macos-intel.dmg) | [Intel tar archive](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-x86_64-apple-darwin.tar.gz) |
-| Linux x64 | [DEB](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb) · [RPM](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm) | [Tar archive](https://github.com/Linkek/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz) |
+| Windows x64 | [Setup EXE](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip) |
+| macOS with Apple Silicon | [Universal DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Apple Silicon DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-apple-silicon.dmg) | [Apple Silicon tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-apple-darwin.tar.gz) |
+| macOS with Intel | [Universal DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Intel DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-intel.dmg) | [Intel tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-apple-darwin.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb) · [RPM](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm) | [Tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz) |
 
 - **Windows.** Run the setup EXE, or extract the ZIP and open `spacewiz.exe`.
 - **macOS.** Open a DMG and drag SpaceWiz into Applications, or extract the tar archive and open `SpaceWiz.app`.
@@ -51,16 +51,16 @@ The quick-install commands above fetch these same scripts. You can also download
 
 | System | Script | Run after downloading |
 | --- | --- | --- |
-| Windows x64 | [install.ps1](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.ps1) | `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` |
-| macOS and Linux | [install.sh](https://github.com/Linkek/SpaceWiz/releases/latest/download/install.sh) | `sh ./install.sh` |
+| Windows x64 | [install.ps1](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.ps1) | `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` |
+| macOS and Linux | [install.sh](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.sh) | `sh ./install.sh` |
 
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://linkek.github.io/SpaceWiz/install.ps1))) -Version v0.4.1 -Interactive
+& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.5.0 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.4.1'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://linkek.github.io/SpaceWiz/install.sh | sh -s -- --version v0.4.1`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.5.0'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.5.0`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
@@ -68,7 +68,7 @@ On Linux, the shell installer adds a desktop launcher and puts the executables i
 
 ### Release notes and verification
 
-Trust, but verify: compare the downloaded file’s SHA-256 hash with the entry for that filename in the manifest. Use `Get-FileHash` in PowerShell, `shasum -a 256` on macOS, or `sha256sum` on Linux. [Release notes](https://github.com/Linkek/SpaceWiz/releases/latest) · [SHA-256 manifest](https://github.com/Linkek/SpaceWiz/releases/latest/download/SHA256SUMS.txt) · [Build from source](#build-from-source)
+Trust, but verify: compare the downloaded file’s SHA-256 hash with the entry for that filename in the manifest. Use `Get-FileHash` in PowerShell, `shasum -a 256` on macOS, or `sha256sum` on Linux. [Release notes](https://github.com/BatchRouter/SpaceWiz/releases/latest) · [SHA-256 manifest](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SHA256SUMS.txt) · [Build from source](#build-from-source)
 
 <details>
 <summary>Platform requirements, signing, and Linux app menu setup</summary>
@@ -211,7 +211,7 @@ Standard output includes apparent bytes, file and directory counts, skipped link
 Install the current [stable Rust toolchain](https://rustup.rs/). On Windows, use the MSVC Rust toolchain and Visual Studio C++ Build Tools. On macOS, install the Xcode Command Line Tools. On Ubuntu, follow the **Install Linux build dependencies** step in the [build workflow](.github/workflows/native.yml).
 
 ```sh
-git clone https://github.com/Linkek/SpaceWiz.git
+git clone https://github.com/BatchRouter/SpaceWiz.git
 cd SpaceWiz
 cargo run --locked --release --bin spacewiz
 ```
@@ -224,20 +224,18 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --all-targets
 ```
 
-<a name="findwiz"></a>
-
 ## The Wiz family
 
-SpaceWiz has siblings. Each one is a small native Rust tool with a desktop or terminal side, and every terminal command has a three-letter shortcut, so your muscle memory works across the whole set.
+Explore BatchRouter’s desktop and terminal tools on [StartWiz](https://batchrouter.github.io/StartWiz/).
 
 | Tool | What it does | Terminal commands |
 | --- | --- | --- |
 | **SpaceWiz** (you are here) | Shows what’s taking up space | `spacewiz-scan` · `swz` |
-| [FindWiz](https://github.com/Linkek/FindWiz) | Finds files by name from an index you control | `findwiz-cli` · `fwz` |
-| [CopyWiz](https://github.com/Linkek/CopyWiz) | Copies files fast *(coming soon)* | `copywiz` · `cwz` |
+| [SearchWiz](https://batchrouter.github.io/SearchWiz/) | Finds files by name from an index you control | `searchwiz-cli` · `srw` |
+| [CopyWiz](https://batchrouter.github.io/CopyWiz/) | Copies files fast | `copywiz` · `cwz` |
 
-Found the giant folder with `swz`? Find its long-lost cousin with `fwz`, then move it somewhere roomier with `cwz`.
+Found the giant folder with `swz`? Find its long-lost cousin with `srw`, then move it somewhere roomier with `cwz`.
 
 ## License
 
-The [SpaceWiz License 1.0](LICENSE) allows personal and business use, modification, and redistribution. Copies, forks, and repackaged downloads must be distributed free of charge with the original notices and the same terms. Independent, optional paid support is allowed. Third-party components retain their own licenses. Release archives include `LICENSE`, `THIRD-PARTY-NOTICES.txt`, and the Rust standard library's `COPYRIGHT-library.html`.
+SpaceWiz is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for project attribution. Third-party components retain their own licenses. Release archives include `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.txt`, and the Rust standard library's `COPYRIGHT-library.html`.

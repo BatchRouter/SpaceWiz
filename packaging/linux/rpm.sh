@@ -26,8 +26,9 @@ Name: spacewiz
 Version: $version
 Release: 1
 Summary: Desktop disk-space explorer and scanner
-License: LicenseRef-SpaceWiz-1.0
-URL: https://linkek.github.io/SpaceWiz/
+License: Apache-2.0
+Vendor: BatchRouter
+URL: https://batchrouter.github.io/SpaceWiz/
 BuildArch: x86_64
 Requires: libEGL.so.1()(64bit), libGL.so.1()(64bit)
 Requires: libwayland-client.so.0()(64bit), libwayland-cursor.so.0()(64bit)
@@ -52,6 +53,7 @@ cp -a "\$RPM_PAYLOAD/usr" "%{buildroot}/"
 %{_datadir}/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg
 %dir %{_datadir}/doc/spacewiz
 %license %{_datadir}/doc/spacewiz/copyright
+%license %{_datadir}/doc/spacewiz/NOTICE
 %doc %{_datadir}/doc/spacewiz/THIRD-PARTY-NOTICES.txt
 %doc %{_datadir}/doc/spacewiz/COPYRIGHT-library.html
 SPEC

@@ -33,6 +33,7 @@ contents="$app/Contents"
 codesign --verify --deep --strict "$app"
 cmp "$repo/assets/spacewiz.icns" "$contents/Resources/SpaceWiz.icns"
 cmp "$repo/LICENSE" "$contents/Resources/LICENSE"
+cmp "$repo/NOTICE" "$contents/Resources/NOTICE"
 [[ -s "$contents/Resources/THIRD-PARTY-NOTICES.txt" && -s "$contents/Resources/COPYRIGHT-library.html" ]]
 [[ "$("$contents/MacOS/spacewiz-scan" --version)" == "spacewiz-scan $version" ]]
 [[ "$("$contents/MacOS/swz" --version)" == "spacewiz-scan $version" ]]

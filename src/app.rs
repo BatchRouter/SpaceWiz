@@ -1143,6 +1143,10 @@ impl SpaceWizApp {
                         {
                             self.finder.open();
                         }
+                        ui.menu_button("Wiz family", |ui| {
+                            ui.hyperlink_to("BatchRouter", "https://batchrouter.com");
+                            ui.hyperlink_to("StartWiz", "https://batchrouter.github.io/StartWiz/");
+                        });
                     });
                 });
             });
