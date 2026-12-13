@@ -133,13 +133,13 @@ After a scan completes, SpaceWiz keeps an eye on that location for filesystem ch
 
 The Explorer footer shows **Watching for changes** or **Periodic refresh**. Network locations and filesystems that cannot be watched refresh periodically. Press **F5** to rescan the open location. The map stays available while a refresh runs.
 
-When you reopen SpaceWiz, it starts a fresh scan of the last location you chose. Clear **Remember last scan on startup** under **New scan** to stop automatic startup scans and forget the saved location.
+When you reopen SpaceWiz, it starts a fresh scan of the last location you chose. Clear **Remember last scan on startup** under **New scan** or in **Settings → Startup** to stop automatic startup scans and forget the saved location.
 
 #### Scan a NAS or network share
 
 Open **Network drives** on the Explorer start screen or under **New scan**. Choose a mapped or mounted drive to scan it. For a share you use often, choose **Add network location** to save a shortcut. On Windows, enter a UNC path such as `\\NAS\Photos`. On macOS or Linux, connect to the share in your operating system first, then enter its mounted directory, such as `/Volumes/Photos` or `/mnt/nas/photos`.
 
-Click the saved shortcut to scan using your existing access. To scan once without saving, enter the path in **New scan**. Right-click a saved location and choose **Remove saved shortcut** to remove it from SpaceWiz. Local drive and network location cards wrap to fit the window. Hover over a card to see its full name and path.
+Click the saved shortcut to scan using your existing access. To scan once without saving, enter the path in **New scan**. Right-click a saved location and choose **Remove saved shortcut** to remove it from SpaceWiz, or manage saved locations in **Settings → Network locations**. Local drive and network location cards wrap to fit the window. Hover over a card to see its full name and path.
 
 <details>
 <summary>What the scan measures</summary>
