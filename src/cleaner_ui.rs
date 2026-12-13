@@ -7,15 +7,13 @@ use std::time::{Duration, SystemTime};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{CONTROL_HEIGHT, control_text_edit, format_bytes};
+use crate::app::{
+    ACCENT as TEAL, CONTROL_HEIGHT, MUTED, PANEL, SURFACE, control_text_edit, format_bytes,
+};
 use crate::cache_catalog::TargetKind;
 use crate::cleaner::{self, CleanupPreview, CleanupReport, CleanupTarget};
 use crate::icons::{self, Icon};
 
-const PANEL: Color32 = Color32::from_rgb(23, 28, 37);
-const SURFACE: Color32 = Color32::from_rgb(30, 36, 47);
-const MUTED: Color32 = Color32::from_rgb(142, 154, 171);
-const TEAL: Color32 = Color32::from_rgb(111, 226, 189);
 const AMBER: Color32 = Color32::from_rgb(246, 180, 95);
 const ROW_HEIGHT: f32 = 40.0;
 const ROW_GAP: f32 = 4.0;

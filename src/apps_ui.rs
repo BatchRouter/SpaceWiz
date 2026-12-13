@@ -5,14 +5,10 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{CONTROL_HEIGHT, control_text_edit, format_bytes};
+use crate::app::{ACCENT, CONTROL_HEIGHT, MUTED, PANEL, SURFACE, control_text_edit, format_bytes};
 use crate::icons::{self, Icon};
 use crate::installed::{self, ActionKind, InstalledApp, Inventory, Outcome, PendingStatus};
 
-const PANEL: Color32 = Color32::from_rgb(23, 28, 37);
-const SURFACE: Color32 = Color32::from_rgb(30, 36, 47);
-const MUTED: Color32 = Color32::from_rgb(142, 154, 171);
-const ACCENT: Color32 = Color32::from_rgb(111, 226, 189);
 const AMBER: Color32 = Color32::from_rgb(246, 180, 95);
 const REMOVAL_CHECK_INTERVAL: Duration = Duration::from_secs(3);
 const MAX_CHECK_RETRY_INTERVAL: Duration = Duration::from_secs(60);
