@@ -22,6 +22,9 @@ use crate::scanner::{ChildSizes, NodeKind, ScanHandle, ScanTree};
 use crate::treemap::{self, REMAINDER_ID};
 use crate::volumes::{self, Capacity, Volume};
 
+#[path = "settings_ui.rs"]
+mod settings_ui;
+
 use wiz_ui::{ACCENT, BG, LINE, MUTED, PANEL, SURFACE, TEXT};
 pub(crate) use wiz_ui::{CONTROL_HEIGHT, text_edit as control_text_edit};
 
@@ -439,6 +442,7 @@ pub struct SpaceWizApp {
     apps: InstalledAppsUi,
     navigation: Navigation,
     show_scan_dialog: bool,
+    settings: Option<settings_ui::SettingsWindow>,
     focus_filter: bool,
     reveal_result: Option<Receiver<Result<(), String>>>,
     finder: crate::finder::Finder,
@@ -522,6 +526,7 @@ impl SpaceWizApp {
             apps: InstalledAppsUi::default(),
             navigation: Navigation::default(),
             show_scan_dialog: false,
+            settings: None,
             focus_filter: false,
             reveal_result: None,
             finder: crate::finder::Finder::default(),
@@ -1142,6 +1147,13 @@ impl SpaceWizApp {
                                 .clicked()
                         {
                             self.finder.open();
+                        }
+                        if ui
+                            .button("Settings")
+                            .on_hover_text("Startup and saved network locations")
+                            .clicked()
+                        {
+                            self.settings = Some(Default::default());
                         }
                         ui.menu_button("Wiz family", |ui| {
                             ui.hyperlink_to("BatchRouter", "https://batchrouter.com");
@@ -2289,7 +2301,8 @@ impl eframe::App for SpaceWizApp {
             }
         }
         self.update_watch();
-        let location_modal_closed = self.network_draft.is_none();
+        // Settings and the location dialog keep their keys to themselves.
+        let location_modal_closed = self.network_draft.is_none() && self.settings.is_none();
         if location_modal_closed
             && ctx.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::O))
         {
@@ -2367,6 +2380,7 @@ impl eframe::App for SpaceWizApp {
             });
         self.scan_dialog(ctx);
         self.network_location_dialog(ctx);
+        self.settings_window(ctx);
         if self.workspace == Workspace::Explorer {
             let result = self
                 .scan
