@@ -278,7 +278,7 @@ impl InstalledAppsUi {
         ui.add_space(12.0);
         ui.horizontal(|ui| {
             icons::ui(ui, Icon::Application, 28.0, ACCENT);
-            ui.label(RichText::new("Installed apps").size(28.0).strong());
+            ui.label(wiz_ui::fonts::heading(ui.ctx(), "Installed apps").size(28.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
                     .add_enabled(!busy && !session_active, egui::Button::new("Refresh"))
@@ -956,7 +956,7 @@ impl InstalledAppsUi {
                     GuideStage::Ended => "Uninstall session results",
                     GuideStage::Running | GuideStage::Stopping => "Guided uninstall",
                 };
-                ui.label(RichText::new(title).size(20.0).strong());
+                ui.label(wiz_ui::fonts::heading(ui.ctx(), title).size(20.0));
                 let removed = guide
                     .results
                     .iter()

@@ -129,7 +129,7 @@ impl CleanerUi {
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
                     icons::ui(ui, Icon::Cleaner, 26.0, AMBER);
-                    ui.label(RichText::new("Cache cleanup").size(28.0).strong());
+                    ui.label(wiz_ui::fonts::heading(ui.ctx(), "Cache cleanup").size(28.0));
                 });
                 ui.label(RichText::new("Preview files modified over 7 days ago in recognized temporary and cache locations. Choose what to remove after the preview. Links and hard-linked files are excluded, and folders are kept.").color(MUTED));
                 ui.add_space(10.0);
@@ -163,7 +163,7 @@ impl CleanerUi {
                     let mut reveal_path = None;
                     ui.add_space(14.0);
                     egui::Frame::new().fill(SURFACE).corner_radius(10).inner_margin(16).show(ui, |ui| {
-                        ui.label(RichText::new(if report.cancelled || !report.retained_files.is_empty() { "Cleanup stopped" } else { "Cleanup finished" }).size(20.0).strong());
+                        ui.label(wiz_ui::fonts::heading(ui.ctx(), if report.cancelled || !report.retained_files.is_empty() { "Cleanup stopped" } else { "Cleanup finished" }).size(20.0));
                         ui.horizontal_wrapped(|ui| {
                             ui.label(RichText::new(format!("{} of logical data removed", format_bytes(report.freed_bytes))).color(TEAL).strong());
                             ui.label(format!("{} files deleted", report.deleted_files));
@@ -577,7 +577,7 @@ impl Review {
             || !self.preview.incomplete_targets.is_empty();
         ui.horizontal(|ui| {
             icons::ui(ui, Icon::Cleaner, 24.0, AMBER);
-            ui.label(RichText::new("Cache cleanup").size(23.0).strong());
+            ui.label(wiz_ui::fonts::heading(ui.ctx(), "Cache cleanup").size(23.0));
             ui.label(
                 RichText::new(format!(
                     "{} candidates · {} eligible",
@@ -1084,7 +1084,7 @@ impl Review {
         let mut cancel = false;
         let modal = egui::Modal::new(egui::Id::new("confirm_cleanup")).show(ctx, |ui| {
             ui.set_width((ctx.content_rect().width() - 64.0).clamp(280.0, 580.0));
-            ui.label(RichText::new("Permanently delete selected files?").size(23.0).strong());
+            ui.label(wiz_ui::fonts::heading(ui.ctx(), "Permanently delete selected files?").size(23.0));
             ui.label(RichText::new(format!("{count} files · {} of logical file data", review_bytes(self.selection.bytes))).color(AMBER));
             ui.label("These files will be removed directly. They will bypass the Recycle Bin and Trash. The cleaner rechecks each file and skips files that changed or became unsafe.");
             if !confirmation.kinds.is_empty() {

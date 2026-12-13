@@ -1424,7 +1424,7 @@ impl SpaceWizApp {
         ui.label(RichText::new(&entry.name).size(19.0).strong());
         ui.label(RichText::new(icons::content_label(&entry.name, entry.kind)).color(MUTED));
         ui.add_space(14.0);
-        ui.label(RichText::new(format_bytes(entry.bytes)).size(30.0).strong());
+        ui.label(wiz_ui::fonts::heading(ui.ctx(), format_bytes(entry.bytes)).size(30.0));
         ui.label(RichText::new("Logical size").size(11.0).color(MUTED)).on_hover_text("File lengths are counted for each path. Compressed or sparse files may occupy less disk space.");
         if entry.kind == NodeKind::Directory {
             ui.label(RichText::new(file_count(entry.files)).color(MUTED));
@@ -1530,9 +1530,8 @@ impl SpaceWizApp {
                         42.0
                     };
                     ui.label(
-                        RichText::new("See where your space goes.")
-                            .size(heading_size)
-                            .strong(),
+                        wiz_ui::fonts::heading(ui.ctx(), "See where your space goes.")
+                            .size(heading_size),
                     );
                     ui.add_space(8.0);
                     ui.label(
@@ -1621,7 +1620,8 @@ impl SpaceWizApp {
             let title_width = natural_width.min((ui.available_width() - 210.0).clamp(90.0, 420.0));
             ui.add_sized(
                 [title_width, 34.0],
-                egui::Label::new(RichText::new(&current_name).size(25.0).strong()).truncate(),
+                egui::Label::new(wiz_ui::fonts::heading(ui.ctx(), &current_name).size(25.0))
+                    .truncate(),
             )
             .on_hover_text(
                 current_path
