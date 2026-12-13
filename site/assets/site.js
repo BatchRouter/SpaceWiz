@@ -125,13 +125,13 @@
       selectedFile = null;
       history.push(node);
       render();
-      status.textContent = `${node.name} opened. Click a folder to expand it, or Back to return.`;
+      status.textContent = `${node.name} opened. Open a folder or inspect a file. Use Back to return.`;
       focusLocation();
     } else {
       selectedFile = node;
       map.querySelectorAll(".is-selected").forEach(tile => {
         tile.classList.remove("is-selected");
-        tile.removeAttribute("aria-pressed");
+        tile.setAttribute("aria-pressed", "false");
       });
       const selected = Array.from(map.children).find(tile => tile.dataset.name === node.name);
       if (selected) {
@@ -153,10 +153,12 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = `map-tile ${node.tone}`;
+      button.classList.toggle("compact", tile.height < 65 || tile.width < 100);
       button.dataset.name = node.name;
+      button.title = `${node.name} · ${node.size} GB`;
+      if (!node.children) button.setAttribute("aria-pressed", String(selectedFile === node));
       if (selectedFile === node) {
         button.classList.add("is-selected");
-        button.setAttribute("aria-pressed", "true");
       }
       button.setAttribute("aria-description", node.children ? "Sample folder. Activate to expand." : "Sample file. Activate to inspect.");
       button.style.position = "absolute";
@@ -188,13 +190,13 @@
   back.addEventListener("click", () => {
     if (history.length > 1) {
       selectedFile = null;
-      history.pop();
+      const previous = history.pop();
       render();
-      status.textContent = "Click a folder to expand it.";
-      focusLocation();
+      status.textContent = "Open a folder or inspect a file.";
+      Array.from(map.children).find(tile => tile.dataset.name === previous.name)?.focus({ preventScroll: true });
     }
   });
-  document.querySelector(".preview-label").textContent = "Interactive preview";
+  status.textContent = "Open Media to find the largest file.";
   render();
   if ("ResizeObserver" in window) {
     new ResizeObserver(render).observe(map);
