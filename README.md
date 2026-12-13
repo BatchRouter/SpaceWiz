@@ -1,16 +1,15 @@
 <h1 align="center"><img src="assets/spacewiz.svg" width="48" height="48" alt=""><br>SpaceWiz</h1>
-<p align="center"><strong>Inspect disk usage from the drive down to an individual file.</strong></p>
+<p align="center">Find what’s filling your drive and follow the largest folders down to individual files.</p>
 <p align="center">
-  Browse a live disk map, review cache files, and manage installed apps.<br>
-  A native Rust app for Windows, Linux, and macOS from <a href="https://batchrouter.com">BatchRouter</a>, with a terminal scanner called <code>swz</code>.
-</p>
-<p align="center">
-  <a href="https://github.com/BatchRouter/SpaceWiz/releases/latest"><strong>Download SpaceWiz</strong></a>
-  · <a href="https://batchrouter.github.io/SpaceWiz/">Try the disk map demo</a>
+  <a href="#install"><strong>Install SpaceWiz</strong></a>
+  · <a href="https://batchrouter.github.io/SpaceWiz/#demo">Try the disk map</a>
   · <a href="#quick-start">Quick start</a>
-  · <a href="#research-and-benchmarks">Research and benchmarks</a>
-  · <a href="https://batchrouter.github.io/StartWiz/">StartWiz</a>
+  · <a href="#the-wiz-family">The Wiz family</a>
 </p>
+
+![In an 80 GB demo drive, Media is the largest folder at 32 GB. Opening it reveals Film.mov at 14 GB, Collection at 10 GB, and Clips at 8 GB.](docs/media/readme.png)
+
+Start with a full drive, an archive folder, or a mounted share. In the demo drive, **Media** accounts for 32 of 80 GB and leads to a 14 GB film. Use the same approach in Explorer, check cache files in Cleaner, or scan from a terminal with `swz` on Windows, Linux, and macOS.
 
 <a name="download"></a>
 
@@ -18,13 +17,17 @@
 
 The installers download the latest release, check the package against the release’s SHA-256 manifest, and install the app and both terminal commands for your account.
 
-**Windows** (PowerShell):
+### Windows x64
+
+Run in PowerShell.
 
 ```powershell
 irm https://batchrouter.github.io/SpaceWiz/install.ps1 | iex
 ```
 
-**macOS and Linux** (terminal):
+### macOS and Linux
+
+Open a terminal with `curl`.
 
 ```sh
 curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh
@@ -78,7 +81,7 @@ On Linux, the shell installer adds a desktop launcher and puts the executables i
 
 ### Release notes and verification
 
-Trust, but verify: compare the downloaded file’s SHA-256 hash with the entry for that filename in the manifest. Use `Get-FileHash` in PowerShell, `shasum -a 256` on macOS, or `sha256sum` on Linux. [Release notes](https://github.com/BatchRouter/SpaceWiz/releases/latest) · [SHA-256 manifest](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SHA256SUMS.txt) · [Build from source](#build-from-source)
+Compare the downloaded file’s SHA-256 hash with the entry for that filename in the manifest. Use `Get-FileHash` in PowerShell, `shasum -a 256` on macOS, or `sha256sum` on Linux. [Release notes](https://github.com/BatchRouter/SpaceWiz/releases/latest) · [SHA-256 manifest](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SHA256SUMS.txt) · [Build from source](#build-from-source)
 
 <details>
 <summary>Platform requirements, signing, and Linux app menu setup</summary>
@@ -108,8 +111,6 @@ install -Dm644 share/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg ~/.lo
 In a new terminal, run `swz 'C:\'` on Windows or `swz "$HOME"` on macOS and Linux. [Terminal scanner](#terminal-scanner) · [Keyboard shortcuts](#keyboard-shortcuts)
 
 ## Features
-
-<p align="center"><img src="site/assets/social-card.png" width="720" alt="SpaceWiz disk space analyzer for Windows, macOS, and Linux, illustrated with a teal disk map."></p>
 
 | [Explorer](#explore-a-drive) | [Cleaner](#review-caches) | [Installed apps](#manage-installed-apps) |
 | --- | --- | --- |
@@ -292,9 +293,12 @@ Explore BatchRouter’s desktop and terminal tools on [StartWiz](https://batchro
 
 | Tool | What it does | Terminal commands |
 | --- | --- | --- |
-| **SpaceWiz** (you are here) | Shows what’s taking up space | `spacewiz-scan` · `swz` |
+| **SpaceWiz** (you are here) | Maps disk usage from folders down to files | `spacewiz-scan` · `swz` |
 | [SearchWiz](https://batchrouter.github.io/SearchWiz/) | Finds files by name from an index you control | `searchwiz-cli` · `srw` |
 | [CopyWiz](https://batchrouter.github.io/CopyWiz/) | Copies files and can verify their contents | `copywiz` · `cwz` |
+| [ZipWiz](https://batchrouter.github.io/ZipWiz/) | Creates and manages archives | `zipwiz` |
+| [McpWiz](https://batchrouter.github.io/McpWiz/) | Connects MCP clients to the Wiz tools | `mcpwiz` |
+| [CoreWiz](https://batchrouter.github.io/CoreWiz/) | Provides shared Rust components for the Wiz family | — |
 
 ## License
 
