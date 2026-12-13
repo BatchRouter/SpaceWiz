@@ -218,7 +218,7 @@ impl Finder {
                         22.0,
                         ui.visuals().selection.stroke.color,
                     );
-                    ui.label(RichText::new("Find in scan").strong().size(22.0));
+                    ui.label(wiz_ui::fonts::heading(ui.ctx(), "Find in scan").size(22.0));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         close = icons::button(ui, icons::Icon::Close, "Close search").clicked();
                     });
