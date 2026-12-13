@@ -5,14 +5,10 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{CONTROL_HEIGHT, control_text_edit, format_bytes};
+use crate::app::{ACCENT, CONTROL_HEIGHT, MUTED, PANEL, SURFACE, control_text_edit, format_bytes};
 use crate::icons::{self, Icon};
 use crate::installed::{self, ActionKind, InstalledApp, Inventory, Outcome, PendingStatus};
 
-const PANEL: Color32 = Color32::from_rgb(23, 28, 37);
-const SURFACE: Color32 = Color32::from_rgb(30, 36, 47);
-const MUTED: Color32 = Color32::from_rgb(142, 154, 171);
-const ACCENT: Color32 = Color32::from_rgb(111, 226, 189);
 const AMBER: Color32 = Color32::from_rgb(246, 180, 95);
 const REMOVAL_CHECK_INTERVAL: Duration = Duration::from_secs(3);
 const MAX_CHECK_RETRY_INTERVAL: Duration = Duration::from_secs(60);
@@ -282,7 +278,7 @@ impl InstalledAppsUi {
         ui.add_space(12.0);
         ui.horizontal(|ui| {
             icons::ui(ui, Icon::Application, 28.0, ACCENT);
-            ui.label(RichText::new("Installed apps").size(28.0).strong());
+            ui.label(wiz_ui::fonts::heading(ui.ctx(), "Installed apps").size(28.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
                     .add_enabled(!busy && !session_active, egui::Button::new("Refresh"))
@@ -960,7 +956,7 @@ impl InstalledAppsUi {
                     GuideStage::Ended => "Uninstall session results",
                     GuideStage::Running | GuideStage::Stopping => "Guided uninstall",
                 };
-                ui.label(RichText::new(title).size(20.0).strong());
+                ui.label(wiz_ui::fonts::heading(ui.ctx(), title).size(20.0));
                 let removed = guide
                     .results
                     .iter()
