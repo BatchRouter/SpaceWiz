@@ -1,5 +1,2 @@
-# Robots directives apply when this file is served at the hostname root.
-User-agent: *
-Disallow:
-
+# Crawlers use /robots.txt at the hostname root.
 Sitemap: https://batchrouter.github.io/SpaceWiz/sitemap.xml
