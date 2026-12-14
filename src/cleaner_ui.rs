@@ -7,9 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{
-    ACCENT as TEAL, CONTROL_HEIGHT, MUTED, PANEL, SURFACE, control_text_edit, format_bytes,
-};
+use crate::app::{CONTROL_HEIGHT, control_text_edit, format_bytes};
 use crate::cache_catalog::TargetKind;
 use crate::cleaner::{self, CleanupPreview, CleanupReport, CleanupTarget};
 use crate::icons::{self, Icon};
@@ -116,6 +114,7 @@ impl CleanerUi {
     }
 
     fn setup(&mut self, ui: &mut egui::Ui) {
+        let palette = wiz_ui::palette(ui.ctx());
         let busy = self.job.is_some();
         egui::ScrollArea::vertical()
             .id_salt("cleaner_page")
@@ -131,7 +130,7 @@ impl CleanerUi {
                     icons::ui(ui, Icon::Cleaner, 26.0, AMBER);
                     ui.label(wiz_ui::fonts::heading(ui.ctx(), "Cache cleanup").size(28.0));
                 });
-                ui.label(RichText::new("Preview files modified over 7 days ago in recognized temporary and cache locations. Choose what to remove after the preview. Links and hard-linked files are excluded, and folders are kept.").color(MUTED));
+                ui.label(RichText::new("Preview files modified over 7 days ago in recognized temporary and cache locations. Choose what to remove after the preview. Links and hard-linked files are excluded, and folders are kept.").color(palette.muted));
                 ui.add_space(10.0);
 
                 if !busy {
@@ -146,11 +145,11 @@ impl CleanerUi {
                             job.cancelled.store(true, Ordering::Relaxed);
                         }
                         if job.cancelled.load(Ordering::Relaxed) {
-                            ui.label(RichText::new("Stopping after the current file…").color(MUTED));
+                            ui.label(RichText::new("Stopping after the current file…").color(palette.muted));
                         }
                     });
                     if job.deleting {
-                        ui.label(RichText::new("Files already removed stay deleted if you cancel.").small().color(MUTED));
+                        ui.label(RichText::new("Files already removed stay deleted if you cancel.").small().color(palette.muted));
                     }
                     ui.ctx().request_repaint_after(Duration::from_millis(100));
                 }
@@ -162,14 +161,14 @@ impl CleanerUi {
                 if let Some(report) = &self.report {
                     let mut reveal_path = None;
                     ui.add_space(14.0);
-                    egui::Frame::new().fill(SURFACE).corner_radius(10).inner_margin(16).show(ui, |ui| {
+                    egui::Frame::new().fill(palette.surface).corner_radius(10).inner_margin(16).show(ui, |ui| {
                         ui.label(wiz_ui::fonts::heading(ui.ctx(), if report.cancelled || !report.retained_files.is_empty() { "Cleanup stopped" } else { "Cleanup finished" }).size(20.0));
                         ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new(format!("{} of logical data removed", format_bytes(report.freed_bytes))).color(TEAL).strong());
+                            ui.label(RichText::new(format!("{} of logical data removed", format_bytes(report.freed_bytes))).color(crate::app::SUCCESS).strong());
                             ui.label(format!("{} files deleted", report.deleted_files));
-                            ui.label(RichText::new(format!("{} files skipped", report.skipped_files)).color(MUTED));
+                            ui.label(RichText::new(format!("{} files skipped", report.skipped_files)).color(palette.muted));
                         });
-                        ui.label(RichText::new("Preview again to see what remains. Changed or unsafe files are skipped.").color(MUTED));
+                        ui.label(RichText::new("Preview again to see what remains. Changed or unsafe files are skipped.").color(palette.muted));
                         if !report.retained_files.is_empty() {
                             ui.add_space(8.0);
                             ui.label(RichText::new("A changed file was preserved for recovery. Cleanup stopped.").color(AMBER).strong());
@@ -206,6 +205,7 @@ impl CleanerUi {
     }
 
     fn target_picker(&mut self, ui: &mut egui::Ui) {
+        let palette = wiz_ui::palette(ui.ctx());
         if self.discovery.is_some() {
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -220,7 +220,7 @@ impl CleanerUi {
                 RichText::new(
                     "No supported temporary or cache locations were found for this account.",
                 )
-                .color(MUTED),
+                .color(palette.muted),
             );
             if ui.button("Refresh locations").clicked() {
                 self.discover(ui.ctx());
@@ -236,7 +236,7 @@ impl CleanerUi {
                 "Location discovery reached its limit. The source list is incomplete.",
             );
         }
-        egui::Frame::new().fill(PANEL).corner_radius(12).inner_margin(16).show(ui, |ui| {
+        egui::Frame::new().fill(palette.panel).corner_radius(12).inner_margin(16).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 icons::ui(ui, Icon::Folder, 22.0, AMBER);
                 let source_label = if self.review.is_some() && self.sources_open {
@@ -246,7 +246,7 @@ impl CleanerUi {
                 };
                 ui.toggle_value(&mut self.sources_open, source_label);
                 let preview_label = if self.chosen_targets.len() == 1 { "Preview 1 location".into() } else { format!("Preview {} locations", self.chosen_targets.len()) };
-                let button = egui::Button::new(RichText::new(preview_label).color(Color32::from_rgb(17, 30, 27)).strong()).fill(TEAL).min_size(Vec2::new(158.0, CONTROL_HEIGHT));
+                let button = egui::Button::new(RichText::new(preview_label).color(palette.ink).strong()).fill(palette.accent).min_size(Vec2::new(158.0, CONTROL_HEIGHT));
                 preview_clicked = ui.add_enabled(!self.chosen_targets.is_empty(), button).clicked();
                 refresh_clicked = ui.button("Refresh locations").clicked();
                 #[cfg(windows)]
@@ -271,7 +271,7 @@ impl CleanerUi {
                         self.chosen_targets = targets.iter().enumerate().filter(|(_, target)| target.kind == TargetKind::Temporary).map(|(index, _)| index).collect();
                         changed = true;
                     }
-                    ui.label(RichText::new("Optional caches require opting in.").small().color(MUTED));
+                    ui.label(RichText::new("Optional caches require opting in.").small().color(palette.muted));
                 });
                 ui.add_space(6.0);
                 let maximum_height = (ui.ctx().content_rect().height() * 0.43).clamp(200.0, 340.0);
@@ -296,13 +296,13 @@ impl CleanerUi {
                         });
                         if expand { header.set_open(true); }
                         header.body(|ui| {
-                            ui.label(RichText::new(kind_help(kind)).small().color(MUTED));
+                            ui.label(RichText::new(kind_help(kind)).small().color(palette.muted));
                             for index in &indices {
                                 let target = &targets[*index];
                                 ui.push_id(*index, |ui| {
                                     let mut selected = self.chosen_targets.contains(index);
                                     let friendly_name = if target.name == target.path.to_string_lossy() { "Temporary folder" } else { &target.name };
-                                    let checkbox = ui.checkbox(&mut selected, RichText::new(friendly_name).strong());
+                                    let checkbox = wiz_ui::checkbox(ui, &mut selected, friendly_name);
                                     checkbox.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, ui.is_enabled(), selected, format!("Include {}", target.path.display())));
                                     #[cfg(test)]
                                     ui.ctx().data_mut(|data| data.insert_temp(egui::Id::new(("cleaner_target", *index)), checkbox.rect));
@@ -311,7 +311,7 @@ impl CleanerUi {
                                         if selected { self.chosen_targets.insert(*index); } else { self.chosen_targets.remove(index); }
                                     }
                                     let scope = if target.recursive { "Includes subfolders" } else { "Direct files only" };
-                                    ui.add(egui::Label::new(RichText::new(format!("{} · {scope}", target.path.display())).small().color(MUTED)).truncate()).on_hover_text(target.path.to_string_lossy());
+                                    ui.add(egui::Label::new(RichText::new(format!("{} · {scope}", target.path.display())).small().color(palette.muted)).truncate()).on_hover_text(target.path.to_string_lossy());
                                 });
                             }
                         });
@@ -571,6 +571,7 @@ impl Review {
     }
 
     fn show(&mut self, ui: &mut egui::Ui, error: Option<&str>) -> ReviewAction {
+        let palette = wiz_ui::palette(ui.ctx());
         let mut change_locations = false;
         let partial = self.preview.cancelled
             || self.preview.truncated
@@ -584,7 +585,7 @@ impl Review {
                     self.preview.entries.len(),
                     review_bytes(self.total_bytes)
                 ))
-                .color(MUTED),
+                .color(palette.muted),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 change_locations = ui.add(control_button("Change locations")).clicked();
@@ -631,7 +632,7 @@ impl Review {
                     ui.label(
                         RichText::new(self.groups.len().to_string())
                             .small()
-                            .color(MUTED),
+                            .color(palette.muted),
                     );
                 });
                 self.source_picker(ui, ui.available_height());
@@ -655,6 +656,7 @@ impl Review {
     }
 
     fn source_picker(&mut self, ui: &mut egui::Ui, max_height: f32) -> bool {
+        let palette = wiz_ui::palette(ui.ctx());
         let choose_all = ui
             .add(control_button("All sources").selected(self.active_group.is_none()))
             .clicked();
@@ -681,7 +683,7 @@ impl Review {
                 } else {
                     "No sources match."
                 })
-                .color(MUTED),
+                .color(palette.muted),
             );
         } else {
             new_active = self.source_rows(ui, height, new_active);
@@ -700,6 +702,7 @@ impl Review {
         height: f32,
         mut new_active: Option<usize>,
     ) -> Option<usize> {
+        let palette = wiz_ui::palette(ui.ctx());
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = ROW_GAP;
             let mut list = egui::ScrollArea::vertical()
@@ -722,81 +725,79 @@ impl Review {
                         !group.entries.is_empty() && selected_count == group.entries.len();
                     let mixed = selected_count > 0 && !all;
                     let active = self.active_group == Some(index);
-                    let row = ui.push_id(index, |ui| {
-                        review_row(ui, |ui| {
-                            let checkbox = ui.add_enabled(
-                                !group.entries.is_empty(),
-                                egui::Checkbox::new(&mut all, "").indeterminate(mixed),
-                            );
-                            checkbox.widget_info(|| {
-                                egui::WidgetInfo::selected(
-                                    egui::WidgetType::Checkbox,
-                                    ui.is_enabled() && !group.entries.is_empty(),
-                                    all,
-                                    format!(
-                                        "Select all {} listed files from {}",
-                                        group.entries.len(),
-                                        group.name
-                                    ),
-                                )
-                            });
-                            #[cfg(test)]
-                            record_rect(ui.ctx(), "cleaner_group", index, checkbox.rect);
-                            if checkbox.changed() {
-                                for &entry in &group.entries {
-                                    self.selection.set(
-                                        entry,
-                                        all,
-                                        &self.preview,
-                                        &self.entry_groups,
-                                    );
-                                }
-                            }
-                            ui.vertical(|ui| {
-                                ui.set_width(ui.available_width());
-                                let title = RichText::new(&group.name).strong().color(if active {
-                                    TEAL
-                                } else {
-                                    ui.visuals().text_color()
-                                });
-                                let choose = ui.add(
-                                    egui::Label::new(title)
-                                        .truncate()
-                                        .sense(egui::Sense::click()),
+                    let row =
+                        ui.push_id(index, |ui| {
+                            review_row(ui, |ui| {
+                                let checkbox = ui.add_enabled(
+                                    !group.entries.is_empty(),
+                                    egui::Checkbox::new(&mut all, "").indeterminate(mixed),
                                 );
-                                choose.widget_info(|| {
+                                checkbox.widget_info(|| {
                                     egui::WidgetInfo::selected(
-                                        egui::WidgetType::SelectableLabel,
-                                        ui.is_enabled(),
-                                        active,
-                                        &group.name,
+                                        egui::WidgetType::Checkbox,
+                                        ui.is_enabled() && !group.entries.is_empty(),
+                                        all,
+                                        format!(
+                                            "Select all {} listed files from {}",
+                                            group.entries.len(),
+                                            group.name
+                                        ),
                                     )
                                 });
-                                if choose
-                                    .on_hover_text(format!(
-                                        "{}\n{}",
-                                        group.path.display(),
-                                        kind_help(group.kind)
-                                    ))
-                                    .clicked()
-                                {
-                                    new_active = if active { None } else { Some(index) };
+                                #[cfg(test)]
+                                record_rect(ui.ctx(), "cleaner_group", index, checkbox.rect);
+                                if checkbox.changed() {
+                                    for &entry in &group.entries {
+                                        self.selection.set(
+                                            entry,
+                                            all,
+                                            &self.preview,
+                                            &self.entry_groups,
+                                        );
+                                    }
                                 }
-                                let details = group_description(group);
-                                ui.add(
-                                    egui::Label::new(
-                                        RichText::new(&details).small().color(if group.partial {
-                                            AMBER
+                                ui.vertical(|ui| {
+                                    ui.set_width(ui.available_width());
+                                    let title =
+                                        RichText::new(&group.name).strong().color(if active {
+                                            palette.accent
                                         } else {
-                                            MUTED
-                                        }),
+                                            ui.visuals().text_color()
+                                        });
+                                    let choose = ui.add(
+                                        egui::Label::new(title)
+                                            .truncate()
+                                            .sense(egui::Sense::click()),
+                                    );
+                                    choose.widget_info(|| {
+                                        egui::WidgetInfo::selected(
+                                            egui::WidgetType::SelectableLabel,
+                                            ui.is_enabled(),
+                                            active,
+                                            &group.name,
+                                        )
+                                    });
+                                    if choose
+                                        .on_hover_text(format!(
+                                            "{}\n{}",
+                                            group.path.display(),
+                                            kind_help(group.kind)
+                                        ))
+                                        .clicked()
+                                    {
+                                        new_active = if active { None } else { Some(index) };
+                                    }
+                                    let details = group_description(group);
+                                    ui.add(
+                                        egui::Label::new(RichText::new(&details).small().color(
+                                            if group.partial { AMBER } else { palette.muted },
+                                        ))
+                                        .truncate(),
                                     )
-                                    .truncate(),
-                                )
-                                .on_hover_text(details);
-                            });
-                        })
-                    });
+                                    .on_hover_text(details);
+                                });
+                            })
+                        });
                     #[cfg(test)]
                     rendered_rows.push((index, row.inner.rect));
                     line_after(ui, row.inner.rect);
@@ -816,6 +817,7 @@ impl Review {
     }
 
     fn files(&mut self, ui: &mut egui::Ui, wide: bool) {
+        let palette = wiz_ui::palette(ui.ctx());
         let mut filter_changed = false;
         let mut select_visible = false;
         ui.horizontal(|ui| {
@@ -849,7 +851,7 @@ impl Review {
                 ui.label(
                     RichText::new(format!("{} shown", self.visible.len()))
                         .small()
-                        .color(MUTED),
+                        .color(palette.muted),
                 );
                 let width = ui.available_width().clamp(0.0, 380.0);
                 let search = control_text_edit(ui, &mut self.filter)
@@ -868,7 +870,7 @@ impl Review {
             }
         }
         if self.visible.is_empty() {
-            ui.label(RichText::new(self.empty_message()).color(MUTED));
+            ui.label(RichText::new(self.empty_message()).color(palette.muted));
             ui.set_min_height(ui.available_height());
             return;
         }
@@ -893,7 +895,7 @@ impl Review {
                 let mut selected = was_selected;
                 let response = ui.push_id(index, |ui| {
                     review_row(ui, |ui| {
-                        let checkbox = ui.checkbox(&mut selected, "");
+                        let checkbox = wiz_ui::checkbox(ui, &mut selected, "");
                         checkbox.widget_info(|| {
                             egui::WidgetInfo::selected(
                                 egui::WidgetType::Checkbox,
@@ -927,7 +929,7 @@ impl Review {
                                 egui::Label::new(
                                     RichText::new(entry.path.to_string_lossy())
                                         .small()
-                                        .color(MUTED),
+                                        .color(palette.muted),
                                 )
                                 .truncate(),
                             )
@@ -942,7 +944,7 @@ impl Review {
                                     days_old(now, entry.modified)
                                 ))
                                 .small()
-                                .color(MUTED),
+                                .color(palette.muted),
                             );
                         });
                     })
@@ -994,7 +996,8 @@ impl Review {
     }
 
     fn footer(&mut self, ui: &mut egui::Ui, rect: egui::Rect) {
-        ui.painter().rect_filled(rect, 9.0, SURFACE);
+        let palette = wiz_ui::palette(ui.ctx());
+        ui.painter().rect_filled(rect, 9.0, palette.surface);
         let mut footer = ui.new_child(
             egui::UiBuilder::new()
                 .id_salt("review_footer")
@@ -1042,6 +1045,7 @@ impl Review {
     }
 
     fn details(&mut self, ctx: &egui::Context) {
+        let palette = wiz_ui::palette(ctx);
         egui::Window::new("Preview details")
             .open(&mut self.show_details)
             .default_width(500.0)
@@ -1070,7 +1074,7 @@ impl Review {
                         .max_height(240.0)
                         .show(ui, |ui| {
                             for issue in &self.preview.issues {
-                                ui.label(RichText::new(issue).small().color(MUTED));
+                                ui.label(RichText::new(issue).small().color(palette.muted));
                             }
                         });
                 }
@@ -1078,6 +1082,7 @@ impl Review {
     }
 
     fn confirm(&mut self, ctx: &egui::Context) -> Option<Vec<usize>> {
+        let palette = wiz_ui::palette(ctx);
         let confirmation = self.confirmation.as_ref()?;
         let count = confirmation.indices.len();
         let mut delete = false;
@@ -1091,7 +1096,7 @@ impl Review {
                 ui.add_space(6.0);
                 ui.label(RichText::new("Close the affected applications before deleting their caches.").color(AMBER));
                 egui::ScrollArea::vertical().id_salt("cleanup_effects").max_height(90.0).show(ui, |ui| {
-                    for &kind in &confirmation.kinds { ui.label(RichText::new(kind_help(kind)).small().color(MUTED)); }
+                    for &kind in &confirmation.kinds { ui.label(RichText::new(kind_help(kind)).small().color(palette.muted)); }
                 });
             }
             ui.add_space(8.0);
@@ -1152,8 +1157,9 @@ fn control_button(text: impl Into<egui::WidgetText>) -> egui::Button<'static> {
 }
 
 fn review_frame() -> egui::Frame {
+    let palette = wiz_ui::theme::current(wiz_ui::Product::SpaceWiz);
     egui::Frame::new()
-        .fill(PANEL)
+        .fill(palette.panel)
         .corner_radius(10)
         .inner_margin(10)
 }
@@ -1183,10 +1189,11 @@ fn review_row(ui: &mut egui::Ui, contents: impl FnOnce(&mut egui::Ui)) -> egui::
 }
 
 fn line_after(ui: &egui::Ui, row: egui::Rect) {
+    let palette = wiz_ui::palette(ui.ctx());
     ui.painter().hline(
         row.x_range(),
         row.bottom() + ROW_GAP * 0.5,
-        egui::Stroke::new(1.0_f32, SURFACE),
+        egui::Stroke::new(1.0_f32, palette.surface),
     );
 }
 
@@ -1258,6 +1265,7 @@ fn kind_help(kind: TargetKind) -> &'static str {
 }
 
 fn issues(ui: &mut egui::Ui, title: &str, entries: &[String]) {
+    let palette = wiz_ui::palette(ui.ctx());
     if entries.is_empty() {
         return;
     }
@@ -1266,7 +1274,7 @@ fn issues(ui: &mut egui::Ui, title: &str, entries: &[String]) {
             .max_height(150.0)
             .show(ui, |ui| {
                 for entry in entries {
-                    ui.label(RichText::new(entry).small().color(MUTED));
+                    ui.label(RichText::new(entry).small().color(palette.muted));
                 }
             });
     });
