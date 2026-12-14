@@ -15,14 +15,15 @@ use crate::cleaner_ui::CleanerUi;
 use crate::icons::{self, Icon};
 use crate::network_locations::{NetworkLocations, same_location, validate_location};
 use crate::scan_resume::ScanResume;
-#[cfg(test)]
-use crate::scanner::ScanOptions;
 use crate::scanner::live::{ScanSnapshot, WatchHandle, WatchStatus};
-use crate::scanner::{ChildSizes, NodeKind, ScanHandle, ScanTree};
+use crate::scanner::{ChildSizes, NodeKind, ScanHandle, ScanOptions, ScanTree};
 use crate::treemap::{self, REMAINDER_ID};
 use crate::volumes::{self, Capacity, Volume};
 
 use wiz_ui::{Button, Header, Product};
+
+#[path = "settings_ui.rs"]
+mod settings_ui;
 
 /// SpaceWiz's colours from the shared Wiz palette.
 const PALETTE: wiz_ui::Palette = Product::SpaceWiz.palette();
@@ -415,6 +416,7 @@ pub struct SpaceWizApp {
     watch: Option<WatchHandle>,
     watch_status: Option<WatchStatus>,
     watch_revision: u64,
+    refresh_preference: settings_ui::RefreshPreference,
     scan_resume: ScanResume,
     resume_close_deadline: Option<Instant>,
     path_input: String,
@@ -439,7 +441,7 @@ pub struct SpaceWizApp {
     volumes: Vec<Volume>,
     volume_discovery: Option<Receiver<VolumeUpdate>>,
     network_locations: NetworkLocations,
-    network_locations_loading: Option<Receiver<NetworkLocations>>,
+    startup_settings_loading: Option<Receiver<(NetworkLocations, settings_ui::RefreshPreference)>>,
     network_drives: Vec<NetworkDriveCard>,
     network_draft: Option<NetworkLocationDraft>,
     network_notice: Option<String>,
@@ -449,6 +451,7 @@ pub struct SpaceWizApp {
     apps: InstalledAppsUi,
     navigation: Navigation,
     show_scan_dialog: bool,
+    settings_window: Option<settings_ui::SettingsWindow>,
     focus_filter: bool,
     reveal_result: Option<Receiver<Result<(), String>>>,
     finder: crate::finder::Finder,
@@ -464,15 +467,18 @@ impl SpaceWizApp {
         let (sender, receiver) = mpsc::channel();
         let repaint = ctx.clone();
         let worker = std::thread::Builder::new()
-            .name("spacewiz-network-settings".into())
+            .name("spacewiz-settings".into())
             .spawn(move || {
-                let _ = sender.send(NetworkLocations::load());
+                let _ = sender.send((
+                    NetworkLocations::load(),
+                    settings_ui::RefreshPreference::load(),
+                ));
                 repaint.request_repaint();
             });
         if worker.is_ok() {
-            app.network_locations_loading = Some(receiver);
+            app.startup_settings_loading = Some(receiver);
         } else {
-            app.network_notice = Some("Could not start loading saved network locations.".into());
+            app.network_notice = Some("Could not start loading saved settings.".into());
         }
         if let Some(path) = explicit_scan {
             app.begin_scan(path);
@@ -498,6 +504,7 @@ impl SpaceWizApp {
             watch: None,
             watch_status: None,
             watch_revision: 0,
+            refresh_preference: settings_ui::RefreshPreference::default(),
             scan_resume: ScanResume::default(),
             resume_close_deadline: None,
             path_input: String::new(),
@@ -522,7 +529,7 @@ impl SpaceWizApp {
             volumes: Vec::new(),
             volume_discovery: None,
             network_locations: NetworkLocations::default(),
-            network_locations_loading: None,
+            startup_settings_loading: None,
             network_drives: Vec::new(),
             network_draft: None,
             network_notice: None,
@@ -532,6 +539,7 @@ impl SpaceWizApp {
             apps: InstalledAppsUi::default(),
             navigation: Navigation::default(),
             show_scan_dialog: false,
+            settings_window: None,
             focus_filter: false,
             reveal_result: None,
             finder: crate::finder::Finder::default(),
@@ -546,16 +554,20 @@ impl SpaceWizApp {
     }
 
     fn poll_startup_settings(&mut self) {
-        if let Some(receiver) = &self.network_locations_loading {
+        if let Some(receiver) = &self.startup_settings_loading {
             match receiver.try_recv() {
-                Ok(locations) => {
-                    self.network_locations_loading = None;
+                Ok((locations, refresh_preference)) => {
+                    self.startup_settings_loading = None;
                     self.network_locations = locations;
+                    self.refresh_preference = refresh_preference;
+                    if !self.refresh_preference.enabled() {
+                        self.stop_automatic_refresh();
+                    }
                     self.refresh_network_drives();
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
-                    self.network_locations_loading = None;
-                    self.network_notice = Some("Could not load saved network locations.".into());
+                    self.startup_settings_loading = None;
+                    self.network_notice = Some("Could not load saved settings.".into());
                 }
                 Err(mpsc::TryRecvError::Empty) => {}
             }
@@ -595,6 +607,17 @@ impl SpaceWizApp {
     }
 
     fn begin_scan(&mut self, path: PathBuf) {
+        if !self.refresh_preference.enabled() {
+            let scan = ScanHandle::start(
+                path.clone(),
+                ScanOptions {
+                    stay_on_filesystem: true,
+                    ..ScanOptions::default()
+                },
+            );
+            self.set_scan(path, scan);
+            return;
+        }
         let ctx = self.ctx.clone();
         let known_network = self.network_drives.iter().any(|card| {
             path.starts_with(&card.volume.path)
@@ -663,7 +686,7 @@ impl SpaceWizApp {
             ui.label(RichText::new("Network drives").strong());
             if ui
                 .add_enabled(
-                    self.network_locations_loading.is_none(),
+                    self.startup_settings_loading.is_none(),
                     egui::Button::new("Add network location"),
                 )
                 .clicked()
@@ -789,9 +812,13 @@ impl SpaceWizApp {
         });
     }
 
-    fn retire_scan(&mut self) {
+    fn stop_automatic_refresh(&mut self) {
         self.watch = None;
         self.watch_status = None;
+    }
+
+    fn retire_scan(&mut self) {
+        self.stop_automatic_refresh();
         self.watch_revision = 0;
         if let Some(scan) = self.scan.take() {
             scan.cancel();
@@ -1108,6 +1135,7 @@ impl SpaceWizApp {
     }
 
     fn command_bar(&mut self, root_ui: &mut egui::Ui, _ctx: &egui::Context) {
+        let compact = root_ui.available_width() < 940.0;
         Header::new(Product::SpaceWiz).show_inside(root_ui, |bar| {
             bar.leading(|ui| {
                 for (workspace, icon, label) in [
@@ -1131,16 +1159,33 @@ impl SpaceWizApp {
                 {
                     self.show_scan_dialog = true;
                 }
+                let settings = Button::quiet(Icon::Settings, "Settings");
+                let settings = if compact {
+                    settings.icon_only()
+                } else {
+                    settings
+                };
+                if ui
+                    .add_enabled(self.can_open_settings(), settings)
+                    .on_hover_text("Settings (Ctrl+, / Cmd+,)")
+                    .clicked()
+                {
+                    self.settings_window = Some(Default::default());
+                }
+                let find = Button::secondary(Icon::Search, "Find");
+                let find = if compact { find.icon_only() } else { find };
                 if self.workspace == Workspace::Explorer
                     && self.scan.is_some()
                     && ui
-                        .add(Button::secondary(Icon::Search, "Find"))
+                        .add(find)
                         .on_hover_text("Find any scanned file or folder (Ctrl+K / Cmd+K)")
                         .clicked()
                 {
                     self.finder.open();
                 }
-                wiz_ui::button::menu(ui, Button::quiet(Icon::More, "Wiz family"), |ui| {
+                let family = Button::quiet(Icon::More, "Wiz family");
+                let family = if compact { family.icon_only() } else { family };
+                wiz_ui::button::menu(ui, family, |ui| {
                     ui.hyperlink_to("BatchRouter", "https://batchrouter.com");
                     ui.hyperlink_to("StartWiz", "https://batchrouter.github.io/StartWiz/");
                 });
@@ -2285,7 +2330,12 @@ impl eframe::App for SpaceWizApp {
             }
         }
         self.update_watch();
-        let location_modal_closed = self.network_draft.is_none();
+        if self.can_open_settings()
+            && ctx.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::Comma))
+        {
+            self.settings_window = Some(Default::default());
+        }
+        let location_modal_closed = self.network_draft.is_none() && self.settings_window.is_none();
         if location_modal_closed
             && ctx.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::O))
         {
@@ -2363,7 +2413,7 @@ impl eframe::App for SpaceWizApp {
             });
         self.scan_dialog(ctx);
         self.network_location_dialog(ctx);
-        if self.workspace == Workspace::Explorer {
+        if self.workspace == Workspace::Explorer && self.settings_window.is_none() {
             let result = self
                 .scan
                 .as_ref()
@@ -2397,6 +2447,7 @@ impl eframe::App for SpaceWizApp {
                 });
                 ui.label(RichText::new("Showing up to 100 recorded issues.").size(11.0).color(MUTED));
             });
+        self.show_settings(ctx);
         self.finish_pending_settings_on_close(ctx);
     }
 }
