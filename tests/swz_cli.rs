@@ -190,3 +190,12 @@ fn allocation_uses_reported_blocks_and_apparent_size_uses_file_length() {
     );
     assert_eq!(stdout(&fixture.swz(&["-b", "sparse"])), "8388608\tsparse\n");
 }
+
+#[test]
+fn explicit_block_size_distinguishes_named_and_numeric_units() {
+    let fixture = Fixture::new();
+    fs::write(fixture.0.join("file"), vec![0u8; 1001]).unwrap();
+    assert_eq!(stdout(&fixture.swz(&["-bBKiB", "file"])), "1KiB\tfile\n");
+    assert_eq!(stdout(&fixture.swz(&["-bBKB", "file"])), "2kB\tfile\n");
+    assert_eq!(stdout(&fixture.swz(&["-bB1KB", "file"])), "2\tfile\n");
+}

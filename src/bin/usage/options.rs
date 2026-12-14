@@ -32,7 +32,7 @@ Traversal:
       --cross-filesystems  Include other filesystems (also in original summary and TUI)
   -l, --count-links      Count every hard link
   -P, --no-dereference   Measure symbolic links themselves (default)
-  -H, --dereference-args Follow symbolic links given as operands
+  -H, -D, --dereference-args Follow symbolic links given as operands
   -L, --dereference      Follow all symbolic links and detect cycles
       --exclude=GLOB     Skip matching files or directories (repeatable)
       --threads=N        Set scanner threads (1–64) in the original summary
@@ -60,6 +60,7 @@ pub enum Follow {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Units {
     Blocks(u64),
+    LabeledBlocks(u64, &'static str),
     HumanBinary,
     HumanDecimal,
 }
@@ -251,7 +252,7 @@ impl Options {
             'x' => self.one_filesystem = Some(true),
             'l' => self.count_links = true,
             'P' => self.follow = Follow::None,
-            'H' => self.follow = Follow::Arguments,
+            'H' | 'D' => self.follow = Follow::Arguments,
             'L' => self.follow = Follow::All,
             _ => return Err(format!("Unknown option -{flag}")),
         }
@@ -338,34 +339,38 @@ fn block_units(value: &str) -> Result<Units, String> {
     } else {
         number.parse().map_err(|_| invalid())?
     };
-    let multiplier = match suffix.as_bytes() {
-        b"" if end != 0 => 1,
+    let (multiplier, label) = match suffix.as_bytes() {
+        b"" if end != 0 => (1, ""),
         [prefix, tail @ ..] => {
-            let powers = b"KMGTPEZYRQ";
-            let power = powers
+            let index = b"KMGTPE"
                 .iter()
                 .position(|&power| prefix.to_ascii_uppercase() == power)
-                .ok_or_else(invalid)? as u32
-                + 1;
-            let base: u64 = match tail {
-                b"" | b"iB" => 1024,
-                b"B" => 1000,
+                .ok_or_else(invalid)?;
+            let (base, labels): (u64, _) = match tail {
+                b"" => (1024, ["K", "M", "G", "T", "P", "E"]),
+                b"iB" => (1024, ["KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]),
+                b"B" => (1000, ["kB", "MB", "GB", "TB", "PB", "EB"]),
                 _ => return Err(invalid()),
             };
-            base.checked_pow(power).ok_or_else(invalid)?
+            (base.pow(index as u32 + 1), labels[index])
         }
         _ => return Err(invalid()),
     };
-    number
+    let size = number
         .checked_mul(multiplier)
         .filter(|&size| size != 0)
-        .map(Units::Blocks)
-        .ok_or_else(invalid)
+        .ok_or_else(invalid)?;
+    Ok(if end == 0 {
+        Units::LabeledBlocks(size, label)
+    } else {
+        Units::Blocks(size)
+    })
 }
 
 pub fn format_size(bytes: u64, units: Units) -> String {
     let (base, suffixes) = match units {
         Units::Blocks(size) => return bytes.div_ceil(size).to_string(),
+        Units::LabeledBlocks(size, label) => return format!("{}{label}", bytes.div_ceil(size)),
         Units::HumanBinary => (1024, [' ', 'K', 'M', 'G', 'T', 'P', 'E']),
         Units::HumanDecimal => (1000, [' ', 'k', 'M', 'G', 'T', 'P', 'E']),
     };
