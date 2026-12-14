@@ -2,7 +2,7 @@ use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use wiz_ui::settings::{SettingsPage, SettingsState, settings_card, settings_view};
 
 use crate::settings::{config_directory, local_file_options, replace_file, require_regular_file};
@@ -146,7 +146,7 @@ impl SpaceWizApp {
         };
         let screen = ctx.content_rect();
         let size = (screen.size() - egui::vec2(56.0, 56.0))
-            .min(egui::vec2(820.0, 560.0))
+            .min(egui::vec2(880.0, 640.0))
             .max(egui::Vec2::ZERO);
         let close = egui::Modal::new(egui::Id::new("spacewiz_settings"))
             .frame(egui::Frame::popup(&ctx.global_style()).inner_margin(egui::Margin::same(18)))
@@ -155,15 +155,14 @@ impl SpaceWizApp {
                 ui.set_height(size.y);
                 let close = ui
                     .horizontal(|ui| {
-                        ui.label(RichText::new("Settings").size(22.0).strong());
+                        ui.label(wiz_ui::fonts::heading(ui.ctx(), "Settings").size(22.0));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             ui.button("Close").clicked()
                         })
                         .inner
                     })
                     .inner;
-                ui.separator();
-                ui.add_space(4.0);
+                ui.add_space(6.0);
                 let height = ui.available_height();
                 ui.allocate_ui_with_layout(
                     egui::vec2(ui.available_width(), height),

@@ -112,6 +112,10 @@ In a new terminal, run `swz 'C:\'` on Windows or `swz "$HOME"` on macOS and Linu
 
 ## Features
 
+**Desktop preferences in development.** Open Settings with Ctrl+, or Command+, on Mac. Press Ctrl+F or Command+F and type `refresh`, `network` or `startup` to jump to the relevant page. Automatic refresh can be turned off in Advanced. Press F5 to update an open scan manually.
+
+**Terminal browser in development.** Use `swz --tui .` to browse the current folder or `swz -sh .` for one total. [See the GNU du comparison and reproduction steps](docs/benchmarks/swz.md).
+
 | [Explorer](#explore-a-drive) | [Cleaner](#review-caches) | [Installed apps](#manage-installed-apps) |
 | --- | --- | --- |
 | Follow large folders and files in a live, nested disk map. | Preview old cache files and choose what to clear. | Compare app sizes and review how each app can be removed. |
