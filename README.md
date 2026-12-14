@@ -228,7 +228,7 @@ Usage reports count allocated space from the filesystem by default. Use `--appar
 
 `--json` emits one object with `size_kind` (`allocated` or `apparent`), `entries` (`path`, `kind`, `depth`, and `bytes`), `errors`, and `error_count`. With `--total`, it also includes `total_bytes`. Entries retain their raw byte amounts across unit settings. JSON path strings use Unicode replacement characters for names that cannot be represented in Unicode. A scan with read errors still returns its partial report.
 
-Exit code `0` means the scan completed with zero reported errors, `1` means a usage or output error, and `2` means results may be incomplete. Individual read errors go to standard error in command-line reports.
+Exit code `0` means the scan completed with zero reported errors, `1` means a usage or output error, and `2` means results may be incomplete. Individual read errors go to standard error in command-line reports. [CLI benchmark](docs/benchmarks/swz.md)
 
 **Where to find it.** The Windows setup, the DEB and RPM packages, and the shell installers put both commands on your `PATH`. On Windows, open a new terminal to pick up the installer’s `PATH` change. On macOS and Linux, the shell installer places them in `~/.local/bin`. The macOS disk images keep both in `SpaceWiz.app/Contents/MacOS/`. From a portable archive, run them from the extracted folder, for example `./swz` or `.\swz.exe`.
 
