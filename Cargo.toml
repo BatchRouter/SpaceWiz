@@ -18,7 +18,7 @@ desktop = [
     "dep:wiz-mounts",
     "dep:wiz-ui",
     "dep:eframe", "dep:rfd", "dep:libc", "dep:windows", "dep:winresource",
-    "dep:serde_json", "dep:image", "dep:resvg", "dep:roxmltree",
+    "dep:image", "dep:resvg", "dep:roxmltree",
     "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:objc2-core-graphics",
     "windows-sys/Win32_Globalization",
     "windows-sys/Win32_Graphics_Gdi",
@@ -50,6 +50,12 @@ name = "swz"
 path = "src/bin/swz.rs"
 
 [dependencies]
+crossterm = { version = "0.29", default-features = false, features = ["events", "windows"] }
+glob = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-width = "0.2"
+walkdir = "2.5"
 notify = { version = "9.0.0", optional = true }
 wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "2071864183df764f80cb81b3ecacfc5a7546428d", optional = true }
 eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
