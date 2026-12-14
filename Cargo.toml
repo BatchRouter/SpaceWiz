@@ -57,7 +57,7 @@ serde_json = "1"
 unicode-width = "0.2"
 walkdir = "2.5"
 notify = { version = "9.0.0", optional = true }
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "2071864183df764f80cb81b3ecacfc5a7546428d", optional = true }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "8d3eef315a2ce2290914d4a3a4e3bb9397371275", optional = true }
 eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
 rfd = { version = "0.17.2", optional = true }
 
@@ -67,7 +67,7 @@ libc = { version = "0.2", optional = true }
 serde_json = { version = "1", optional = true }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "2071864183df764f80cb81b3ecacfc5a7546428d", optional = true }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "8d3eef315a2ce2290914d4a3a4e3bb9397371275", optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 image = { version = "0.25", default-features = false, features = ["png"], optional = true }
