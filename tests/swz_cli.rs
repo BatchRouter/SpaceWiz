@@ -164,7 +164,18 @@ fn symlink_modes_keep_operand_labels_and_detect_cycles() {
 
 #[cfg(unix)]
 #[test]
-fn nul_records_preserve_newlines_and_non_unicode_file_names() {
+fn nul_records_preserve_newlines_in_file_names() {
+    let fixture = Fixture::new();
+    fs::write(fixture.0.join("one\ntwo"), b"abc").unwrap();
+    let output = fixture.swz(&["-ab0", "."]);
+    assert!(output.status.success());
+    assert_eq!(output.stdout, b"3\t./one\ntwo\x003\t.\x00");
+}
+
+// APFS rejects invalid UTF-8 before the scanner can see the directory entry.
+#[cfg(all(unix, not(target_os = "macos")))]
+#[test]
+fn nul_records_preserve_non_unicode_file_names() {
     use std::ffi::OsStr;
     use std::os::unix::ffi::OsStrExt;
     let fixture = Fixture::new();
