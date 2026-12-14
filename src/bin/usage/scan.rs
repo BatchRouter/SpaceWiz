@@ -104,6 +104,7 @@ pub fn scan(
             Ok(suffix) => operand.join(suffix),
             Err(_) => path.to_path_buf(),
         };
+        let remap_operand = physical_root != *operand;
         let mut walk = WalkDir::new(&physical_root)
             .follow_links(options.follow == Follow::All)
             .follow_root_links(options.follow == Follow::All)
@@ -131,8 +132,8 @@ pub fn scan(
             while directories.len() > depth {
                 close_directory(&mut directories, options, &mut report, &mut emit)?;
             }
-            let path = report_path(entry.path());
-            if options.excluded(&path) {
+            let display_path = remap_operand.then(|| report_path(entry.path()));
+            if options.excluded(display_path.as_deref().unwrap_or_else(|| entry.path())) {
                 if entry.file_type().is_dir() {
                     walk.skip_current_dir();
                 }
@@ -141,10 +142,10 @@ pub fn scan(
             let details = match details(&entry, options) {
                 Ok(details) => details,
                 Err(error) => {
-                    report.error(path, error);
                     if entry.file_type().is_dir() {
                         walk.skip_current_dir();
                     }
+                    report.error(display_path.unwrap_or_else(|| entry.into_path()), error);
                     continue;
                 }
             };
@@ -164,7 +165,7 @@ pub fn scan(
                 continue;
             }
             let entry = Entry {
-                path,
+                path: display_path.unwrap_or_else(|| entry.into_path()),
                 kind: details.kind,
                 depth,
                 bytes: details.bytes,
