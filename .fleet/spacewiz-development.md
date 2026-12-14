@@ -87,3 +87,7 @@ The live Windows index moved to D:. A content digest over all entries and roots 
 ## Wiz presentation and discovery
 
 - [x] F42 Refresh the SpaceWiz README and product site. The README keeps the seven suite sections and shows a labeled walkthrough of the same sample drive used by the interactive map. Chromium checks at 320, 390, 768 and 1440 pixels verified no horizontal page overflow, keyboard drill-down and Back focus, and the download link with JavaScript disabled. Axe reported no WCAG 2.0 or 2.1 A/AA violations. The [suite presentation checklist](https://github.com/BatchRouter/CoreWiz/blob/dev/.fleet/wiz-presentation.md) tracks public promotion and live verification.
+
+## ShellWiz themes
+
+- [x] F103 Use the shared Wiz theme for desktop controls and custom drawing. All 125 tests passed on Windows along with strict Clippy and the release build. The shared UI is pinned to [CoreWiz](https://github.com/BatchRouter/CoreWiz/commit/98a90d9d38b3e7ae92e9092ec68c0cbffda9acd0).
