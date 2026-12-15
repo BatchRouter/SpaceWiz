@@ -1283,7 +1283,7 @@ fn issues(ui: &mut egui::Ui, title: &str, entries: &[String]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::SystemTime;
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     const WIDE: Vec2 = Vec2::new(1073.0, 707.0);
     const COMPACT: Vec2 = Vec2::new(790.0, 540.0);
@@ -1292,16 +1292,19 @@ mod tests {
 
     impl Fixture {
         fn new() -> Self {
-            let unique = SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos();
-            let path = std::env::temp_dir().join(format!(
-                "spacewiz-cleaner-ui-{}-{unique}",
-                std::process::id()
-            ));
-            std::fs::create_dir(&path).unwrap();
-            Self(path)
+            // Parallel tests can see the same clock tick. Reserve a new path
+            // atomically and leave any fixtures from an earlier process alone.
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            loop {
+                let id = NEXT.fetch_add(1, Ordering::Relaxed);
+                let path = std::env::temp_dir()
+                    .join(format!("spacewiz-cleaner-ui-{}-{id}", std::process::id()));
+                match std::fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                    Err(error) => panic!("Could not create fixture {path:?}: {error}"),
+                }
+            }
         }
 
         fn state(&self) -> CleanerUi {
