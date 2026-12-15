@@ -60,6 +60,7 @@
   }
   </script>
   <!-- /wiz:seo -->
+  <link rel="stylesheet" href="assets/evidence.css">
 </head>
 <body>
   <!-- wiz:header -->
@@ -123,6 +124,10 @@
         <article><span class="workflow-mark map-mark" aria-hidden="true"></span><div><h3>Follow the largest block</h3><p>Open a folder block to expand it. Use breadcrumbs or Back to return to a folder you visited. Switch to List for every entry, including empty files and skipped links.</p></div></article>
         <article><span class="workflow-mark find-mark" aria-hidden="true"></span><div><h3>Find a file across the scan</h3><p>Use Find to search the whole scan. Inspect a file, copy its path, or show it in your desktop file manager.</p><span class="shortcut"><kbd>Ctrl</kbd><span>+</span><kbd>K</kbd><span>or</span><kbd>⌘</kbd><span>+</span><kbd>K</kbd><span>to find a file</span></span></div></article>
       </div>
+      <figure class="desktop-capture">
+        <a href="assets/app-preview.png"><img src="assets/app-preview.png" width="1240" height="800" loading="lazy" alt="SpaceWiz desktop showing the folder list and treemap for a sample directory"></a>
+        <figcaption>SpaceWiz for Windows with sample folders. <a href="assets/app-preview.png">View full size</a></figcaption>
+      </figure>
     </section>
 
     <section class="tools-section section-space" id="tools" aria-labelledby="tools-title">
@@ -162,6 +167,29 @@
         <h2 id="research-title">Research and benchmarks</h2>
         <p>Development used synthetic fixtures and isolated filesystem tests to improve large-folder navigation and check scan correctness.</p>
       </div>
+      <figure class="wiz-evidence" data-wiz-product="spacewiz" aria-labelledby="spacewiz-ready-chart">
+        <figcaption>
+          <h3 id="spacewiz-ready-chart">When the entries are ready</h3>
+          <p>One million synthetic entries, Windows release builds. Shorter is better.</p>
+        </figcaption>
+        <div class="wiz-evidence-panels">
+          <div class="wiz-evidence-panel">
+            <p>Open the folder</p>
+            <dl class="wiz-evidence-rows">
+              <div class="wiz-evidence-row"><dt>SpaceWiz 0.3.2</dt><dd>259 ms</dd><dd class="wiz-evidence-bar" style="--bar:95.93%" aria-hidden="true"></dd></div>
+              <div class="wiz-evidence-row" data-emphasis><dt>SpaceWiz 0.3.3</dt><dd>249 ms</dd><dd class="wiz-evidence-bar" style="--bar:92.22%" aria-hidden="true"></dd></div>
+            </dl>
+          </div>
+          <div class="wiz-evidence-panel">
+            <p>Filter matching entries</p>
+            <dl class="wiz-evidence-rows">
+              <div class="wiz-evidence-row"><dt>SpaceWiz 0.3.2</dt><dd>158 ms</dd><dd class="wiz-evidence-bar" style="--bar:58.52%" aria-hidden="true"></dd></div>
+              <div class="wiz-evidence-row" data-emphasis><dt>SpaceWiz 0.3.3</dt><dd>191 ms</dd><dd class="wiz-evidence-bar" style="--bar:70.74%" aria-hidden="true"></dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="wiz-evidence-note">In 0.3.3, the UI thread returned in 0.076 ms when opening and 0.46 ms when filtering, as work moved to the background. The matching entries took longer to arrive. These measurements exclude drawing. <a href="https://github.com/BatchRouter/SpaceWiz/blob/main/docs/release-audit-0.3.3.md#measured-on-windows">Fixture timings and method</a></p>
+      </figure>
       <dl class="research-grid">
         <div><dt>Open a million-entry folder</dt><dd><strong>259 ms → 0.076 ms</strong><span>UI thread time. Entries were ready in 249 ms in the updated build.</span></dd></div>
         <div><dt>Scan 50,000 files in 100 directories</dt><dd><strong>14.8 ms → 11.3 ms</strong><span>Eight workers and warm filesystem cache in both builds.</span></dd></div>
@@ -266,6 +294,10 @@ spacewiz-scan --threads 1 'C:\Users'</code></pre>
             <li><a href="https://batchrouter.github.io/WatchWiz/">WatchWiz</a></li>
             <li><a href="https://batchrouter.github.io/BenchWiz/">BenchWiz</a></li>
             <li><a href="https://batchrouter.github.io/DocWiz/">DocWiz</a></li>
+            <li><a href="https://batchrouter.github.io/ShellWiz/">ShellWiz</a></li>
+            <li><a href="https://batchrouter.github.io/FileWiz/">FileWiz</a></li>
+            <li><a href="https://batchrouter.github.io/KeyWiz/">KeyWiz</a></li>
+            <li><a href="https://batchrouter.github.io/DesignWiz/">DesignWiz</a></li>
           </ul>
         </nav>
         <nav class="wiz-project-links" aria-label="Project links">
