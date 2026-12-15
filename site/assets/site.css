@@ -992,8 +992,7 @@ code {
   align-items: center;
   flex-wrap: wrap;
   gap: 16px 32px;
-  padding-block: 36px;
-  border-bottom: 1px solid var(--line);
+  padding-block: 36px clamp(2.625rem, 6vw, 5rem);
 }
 
 .companion h2 {
