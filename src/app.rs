@@ -22,6 +22,9 @@ use crate::scanner::{ChildSizes, NodeKind, ScanHandle, ScanTree};
 use crate::treemap::{self, REMAINDER_ID};
 use crate::volumes::{self, Capacity, Volume};
 
+#[path = "settings_ui.rs"]
+mod settings_ui;
+
 use wiz_ui::{Button, Header, Product};
 
 pub(crate) const SUCCESS: Color32 = Color32::from_rgb(120, 231, 187);
@@ -441,6 +444,7 @@ pub struct SpaceWizApp {
     apps: InstalledAppsUi,
     navigation: Navigation,
     show_scan_dialog: bool,
+    settings: Option<settings_ui::SettingsWindow>,
     focus_filter: bool,
     reveal_result: Option<Receiver<Result<(), String>>>,
     finder: crate::finder::Finder,
@@ -524,6 +528,7 @@ impl SpaceWizApp {
             apps: InstalledAppsUi::default(),
             navigation: Navigation::default(),
             show_scan_dialog: false,
+            settings: None,
             focus_filter: false,
             reveal_result: None,
             finder: crate::finder::Finder::default(),
@@ -1116,6 +1121,13 @@ impl SpaceWizApp {
                 }
             });
             bar.trailing(|ui| {
+                if ui
+                    .add(Button::quiet(Icon::Settings, "Settings"))
+                    .on_hover_text("Settings (Ctrl+, / Cmd+,)")
+                    .clicked()
+                {
+                    self.settings = Some(Default::default());
+                }
                 if ui
                     .add(Button::primary(Icon::Scan, "New scan"))
                     .on_hover_text("Choose a drive, folder, or network path (Ctrl+O / Cmd+O)")
@@ -2300,7 +2312,16 @@ impl eframe::App for SpaceWizApp {
             }
         }
         self.update_watch();
-        let location_modal_closed = self.network_draft.is_none();
+        if self.network_draft.is_none()
+            && self.settings.is_none()
+            && !self.finder.is_open()
+            && !self.show_scan_dialog
+            && ctx.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::Comma))
+        {
+            self.settings = Some(Default::default());
+        }
+        // Settings and the location dialog keep their keys to themselves.
+        let location_modal_closed = self.network_draft.is_none() && self.settings.is_none();
         if location_modal_closed
             && ctx.input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::O))
         {
@@ -2378,6 +2399,7 @@ impl eframe::App for SpaceWizApp {
             });
         self.scan_dialog(ctx);
         self.network_location_dialog(ctx);
+        self.settings_window(ctx);
         if self.workspace == Workspace::Explorer {
             let result = self
                 .scan
