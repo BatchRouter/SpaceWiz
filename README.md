@@ -1,15 +1,6 @@
-<h1 align="center"><img src="assets/spacewiz.svg" width="48" height="48" alt=""><br>SpaceWiz</h1>
-<p align="center">Find what’s filling your drive and follow the largest folders down to individual files.</p>
-<p align="center">
-  <a href="#install"><strong>Install SpaceWiz</strong></a>
-  · <a href="https://batchrouter.github.io/SpaceWiz/#demo">Try the disk map</a>
-  · <a href="#quick-start">Quick start</a>
-  · <a href="#the-wiz-family">The Wiz family</a>
-</p>
+<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> SpaceWiz</h1>
 
-![In an 80 GB demo drive, Media is the largest folder at 32 GB. Opening it reveals Film.mov at 14 GB, Collection at 10 GB, and Clips at 8 GB.](docs/media/readme.png)
-
-Start with a full drive, an archive folder, or a mounted share. In the demo drive, **Media** accounts for 32 of 80 GB and leads to a 14 GB film. Use the same approach in Explorer, check cache files in Cleaner, or scan from a terminal with `swz` on Windows, Linux, and macOS.
+Find what filled your disk and follow the biggest tiles down to the files behind them.
 
 <a name="download"></a>
 
@@ -34,6 +25,9 @@ curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh
 ```
 
 You can review the installer source before running it. [PowerShell installer](install.ps1) · [Shell installer](install.sh)
+
+<details>
+<summary>All platform downloads and installer options</summary>
 
 ### Downloads
 
@@ -99,6 +93,14 @@ install -Dm644 share/icons/hicolor/scalable/apps/org.spacewiz.SpaceWiz.svg ~/.lo
 ```
 
 </details>
+
+</details>
+
+[Website](https://batchrouter.github.io/SpaceWiz/) · [Downloads](https://github.com/BatchRouter/SpaceWiz/releases) · [Docs](https://batchrouter.github.io/DocWiz/spacewiz/) · [Contribute](CONTRIBUTING.md)
+
+![In an 80 GB demo drive, Media is the largest folder at 32 GB. Opening it reveals Film.mov at 14 GB, Collection at 10 GB, and Clips at 8 GB.](docs/media/readme.png)
+
+Start with a full drive, an archive folder, or a mounted share. In the demo drive, **Media** accounts for 32 of 80 GB and leads to a 14 GB film. Use the same approach in Explorer, check cache files in Cleaner, or scan from a terminal with `swz` on Windows, Linux, and macOS. [Try the disk map](https://batchrouter.github.io/SpaceWiz/#demo).
 
 <a name="what-it-does"></a>
 
