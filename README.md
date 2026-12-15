@@ -1,6 +1,6 @@
-<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> SpaceWiz</h1>
-
-Find what filled your disk and follow the biggest tiles down to the files behind them.
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
+<h1 align="center">SpaceWiz</h1>
+<p align="center">Find what filled your disk and follow the biggest tiles down to the files behind them.</p>
 
 <a name="download"></a>
 

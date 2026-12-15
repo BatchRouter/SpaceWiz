@@ -1,6 +1,6 @@
 [package]
 name = "spacewiz"
-version = "0.6.3"
+version = "0.6.4"
 edition = "2024"
 default-run = "spacewiz"
 description = "A native disk-space explorer with a live interactive treemap"
@@ -51,7 +51,7 @@ path = "src/bin/swz.rs"
 
 [dependencies]
 notify = { version = "9.0.0", optional = true }
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "f0d560a65992b2117b7525a9a88bfa2523e6e41b", optional = true }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1fa481a1c7085cf87942520ec73e61e03dbf0997", optional = true }
 eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
 rfd = { version = "0.17.2", optional = true }
 
@@ -61,7 +61,7 @@ libc = { version = "0.2", optional = true }
 serde_json = { version = "1", optional = true }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "f0d560a65992b2117b7525a9a88bfa2523e6e41b", optional = true }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1fa481a1c7085cf87942520ec73e61e03dbf0997", optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 image = { version = "0.25", default-features = false, features = ["png"], optional = true }
