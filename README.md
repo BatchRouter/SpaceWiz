@@ -6,6 +6,14 @@
 
 ## Install
 
+**[Download the universal installer for SpaceWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/SpaceWiz-Setup.ewz)**
+
+Windows x64 · macOS Intel and Apple Silicon · Linux x64.
+
+Open the file with [ExeWiz](https://github.com/BatchRouter/ExeWiz). StartWiz opens with SpaceWiz selected and downloads it after you confirm. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
+
+---
+
 The installers download the latest release, check the package against the release’s SHA-256 manifest, and install the app and both terminal commands for your account.
 
 ### Windows x64
@@ -64,10 +72,10 @@ The quick-install commands above fetch these same scripts. You can also download
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.3 -Interactive
+& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.4 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.6.3'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.3`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.6.4'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.4`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
