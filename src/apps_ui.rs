@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{ACCENT, CONTROL_HEIGHT, MUTED, PANEL, SURFACE, control_text_edit, format_bytes};
+use crate::app::{CONTROL_HEIGHT, control_text_edit, format_bytes};
 use crate::icons::{self, Icon};
 use crate::installed::{self, ActionKind, InstalledApp, Inventory, Outcome, PendingStatus};
 
@@ -270,6 +270,7 @@ fn filter_dropdown(
 
 impl InstalledAppsUi {
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        let palette = wiz_ui::palette(ui.ctx());
         if !self.loaded {
             self.refresh(ui.ctx());
         }
@@ -277,7 +278,7 @@ impl InstalledAppsUi {
         let session_active = self.guide.as_ref().is_some_and(Guide::is_active);
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            icons::ui(ui, Icon::Application, 28.0, ACCENT);
+            icons::ui(ui, Icon::Application, 28.0, palette.accent);
             ui.label(wiz_ui::fonts::heading(ui.ctx(), "Installed apps").size(28.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
@@ -289,7 +290,8 @@ impl InstalledAppsUi {
             });
         });
         ui.label(
-            RichText::new("Select apps to review and uninstall them one at a time.").color(MUTED),
+            RichText::new("Select apps to review and uninstall them one at a time.")
+                .color(palette.muted),
         );
         ui.add_space(14.0);
 
@@ -332,7 +334,7 @@ impl InstalledAppsUi {
                 } else {
                     format!("{} of {} apps", self.visible.len(), total)
                 };
-                ui.label(RichText::new(summary).size(12.0).color(MUTED));
+                ui.label(RichText::new(summary).size(12.0).color(palette.muted));
                 if !self.selected.is_empty() {
                     ui.separator();
                     ui.label(RichText::new(format!("{} selected", self.selected.len())).strong());
@@ -350,9 +352,9 @@ impl InstalledAppsUi {
                             !self.selected.is_empty(),
                             egui::Button::new(RichText::new("Review selected…").strong()).fill(
                                 if self.selected.is_empty() {
-                                    SURFACE
+                                    palette.surface
                                 } else {
-                                    ACCENT.gamma_multiply(0.20)
+                                    palette.accent.gamma_multiply(0.20)
                                 },
                             ),
                         )
@@ -704,12 +706,13 @@ impl InstalledAppsUi {
     }
 
     fn search_control(&mut self, ui: &mut egui::Ui, id: egui::Id, width: f32) -> bool {
+        let palette = wiz_ui::palette(ui.ctx());
         ui.allocate_ui_with_layout(
             Vec2::new(width, CONTROL_HEIGHT),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
                 ui.set_width(width);
-                icons::ui(ui, Icon::Search, 18.0, MUTED);
+                icons::ui(ui, Icon::Search, 18.0, palette.muted);
                 let has_query = !self.query.is_empty();
                 let clear_width = if has_query {
                     CONTROL_HEIGHT + ui.spacing().item_spacing.x
@@ -809,6 +812,7 @@ impl InstalledAppsUi {
     }
 
     fn app_list(&mut self, ui: &mut egui::Ui) {
+        let palette = wiz_ui::palette(ui.ctx());
         let Some(inventory) = &self.inventory else {
             return;
         };
@@ -820,7 +824,7 @@ impl InstalledAppsUi {
                 } else {
                     "No apps match these filters."
                 })
-                .color(MUTED),
+                .color(palette.muted),
             );
             return;
         }
@@ -836,13 +840,13 @@ impl InstalledAppsUi {
                 data.insert_temp(egui::Id::new("installed_header_source"), source);
             }
         });
-        fixed_label(ui, columns.name, "Application", 12.0, MUTED, false);
+        fixed_label(ui, columns.name, "Application", 12.0, palette.muted, false);
         if let Some(source) = columns.source {
-            fixed_label(ui, source, "Installation", 12.0, MUTED, false);
+            fixed_label(ui, source, "Installation", 12.0, palette.muted, false);
         }
-        fixed_label(ui, columns.size, "Reported size", 12.0, MUTED, true);
+        fixed_label(ui, columns.size, "Reported size", 12.0, palette.muted, true);
         if let Some(action) = columns.action {
-            fixed_label(ui, action, "Removal", 12.0, MUTED, false);
+            fixed_label(ui, action, "Removal", 12.0, palette.muted, false);
         }
         ui.separator();
         let row_height = if table_width < 720.0 { 82.0 } else { 74.0 };
@@ -876,6 +880,7 @@ impl InstalledAppsUi {
     }
 
     fn review_dialog(&mut self, ctx: &egui::Context) {
+        let palette = wiz_ui::palette(ctx);
         let Some(apps) = &self.review else {
             return;
         };
@@ -903,7 +908,7 @@ impl InstalledAppsUi {
                 .show(ui, |ui| {
                     for app in apps {
                         egui::Frame::new()
-                            .fill(PANEL)
+                            .fill(palette.panel)
                             .corner_radius(7)
                             .inner_margin(10)
                             .show(ui, |ui| {
@@ -911,7 +916,7 @@ impl InstalledAppsUi {
                                 ui.strong(&app.name);
                                 ui.label(RichText::new(format!(
                                     "{} · {} · {}", app.source, app.scope, app.version
-                                )).size(12.0).color(MUTED));
+                                )).size(12.0).color(palette.muted));
                                 ui.label(&app.review);
                             });
                     }
@@ -936,6 +941,7 @@ impl InstalledAppsUi {
     }
 
     fn guide_panel(&mut self, ui: &mut egui::Ui) {
+        let palette = wiz_ui::palette(ui.ctx());
         let Some(guide) = &mut self.guide else {
             return;
         };
@@ -945,7 +951,7 @@ impl InstalledAppsUi {
         let mut check = false;
         let mut refresh = false;
         egui::Frame::new()
-            .fill(SURFACE)
+            .fill(palette.surface)
             .corner_radius(10)
             .inner_margin(16)
             .show(ui, |ui| {
@@ -1005,7 +1011,8 @@ impl InstalledAppsUi {
                                 "Removal is unconfirmed. Finish or close any open uninstaller.",
                             );
                             if has_next {
-                                ui.checkbox(
+                                wiz_ui::checkbox(
+                                    ui,
                                     &mut guide.external_closed,
                                     "I’ve finished or closed the uninstaller",
                                 );
@@ -1067,7 +1074,7 @@ impl InstalledAppsUi {
                                 ui.horizontal_wrapped(|ui| {
                                     ui.strong(&result.app.name);
                                     let color = if result.kind == ResultKind::Removed {
-                                        ACCENT
+                                        palette.accent
                                     } else {
                                         AMBER
                                     };
@@ -1099,6 +1106,7 @@ fn draw_app_row(
     mut selected: bool,
     row_height: f32,
 ) -> Option<bool> {
+    let palette = wiz_ui::palette(ui.ctx());
     let (rect, response) = ui.allocate_exact_size(
         Vec2::new(ui.available_width(), row_height),
         egui::Sense::hover(),
@@ -1124,15 +1132,15 @@ fn draw_app_row(
     let columns = AppColumns::new(rect);
     if selected {
         ui.painter()
-            .rect_filled(rect, 0.0, ACCENT.gamma_multiply(0.09));
+            .rect_filled(rect, 0.0, palette.accent.gamma_multiply(0.09));
     } else if response.hovered() {
         ui.painter()
-            .rect_filled(rect, 0.0, SURFACE.gamma_multiply(0.55));
+            .rect_filled(rect, 0.0, palette.surface.gamma_multiply(0.55));
     }
     ui.painter().hline(
         rect.x_range(),
         rect.bottom() - 0.5,
-        egui::Stroke::new(1.0_f32, Color32::from_rgb(39, 47, 59)),
+        egui::Stroke::new(1.0_f32, palette.line),
     );
     let checkbox = ui
         .push_id(("installed_app", &app.id), |ui| {
@@ -1192,7 +1200,7 @@ fn draw_app_row(
         line_rect(columns.name, 39.0, 19.0),
         &detail,
         12.0,
-        MUTED,
+        palette.muted,
         false,
     );
     if let Some(source) = columns.source {
@@ -1216,7 +1224,7 @@ fn draw_app_row(
             line_rect(source, 40.0, 19.0),
             &app.scope,
             12.0,
-            MUTED,
+            palette.muted,
             false,
         );
     } else {
@@ -1233,7 +1241,8 @@ fn draw_app_row(
             egui::pos2(columns.name.left(), rect.top() + 61.0),
             egui::pos2(rect.right() - 18.0, rect.bottom()),
         );
-        fixed_label(ui, meta_rect, &metadata, 11.0, MUTED, false).on_hover_text(&app.review);
+        fixed_label(ui, meta_rect, &metadata, 11.0, palette.muted, false)
+            .on_hover_text(&app.review);
     }
     let size_text = app
         .size_bytes
@@ -1269,7 +1278,7 @@ fn draw_app_row(
             line_rect(columns.size, 41.0, 20.0),
             availability,
             12.0,
-            MUTED,
+            palette.muted,
             true,
         )
         .on_hover_text(&app.review);
@@ -1287,7 +1296,7 @@ fn draw_app_row(
             line_rect(action, 27.0, 22.0),
             row_action_label(app.action),
             12.0,
-            MUTED,
+            palette.muted,
             false,
         )
         .on_hover_text(&app.review);
