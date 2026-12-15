@@ -42,11 +42,6 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "SpaceWiz",
         native_options,
-        Box::new(move |cc| {
-            Ok(Box::new(app::SpaceWizApp::new_desktop(
-                &cc.egui_ctx,
-                explicit_scan,
-            )))
-        }),
+        Box::new(move |cc| Ok(Box::new(app::SpaceWizApp::new_desktop(cc, explicit_scan)))),
     )
 }

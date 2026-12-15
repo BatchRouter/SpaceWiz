@@ -406,6 +406,8 @@ fn stream_volumes(
 }
 
 pub struct SpaceWizApp {
+    #[cfg(windows)]
+    window_border: Option<wiz_ui::WindowBorder>,
     scan: Option<ScanHandle>,
     watch: Option<WatchHandle>,
     watch_status: Option<WatchStatus>,
@@ -451,8 +453,16 @@ pub struct SpaceWizApp {
 }
 
 impl SpaceWizApp {
-    pub fn new_desktop(ctx: &egui::Context, explicit_scan: Option<PathBuf>) -> Self {
+    pub fn new_desktop(
+        creation: &eframe::CreationContext<'_>,
+        explicit_scan: Option<PathBuf>,
+    ) -> Self {
+        let ctx = &creation.egui_ctx;
         let mut app = Self::build(ctx);
+        #[cfg(windows)]
+        {
+            app.window_border = wiz_ui::WindowBorder::install(creation);
+        }
         let repaint = ctx.clone();
         app.scan_resume = ScanResume::start(explicit_scan.is_none(), move || {
             repaint.request_repaint();
@@ -490,6 +500,8 @@ impl SpaceWizApp {
     fn build(ctx: &egui::Context) -> Self {
         wiz_ui::configure_product(ctx, Product::SpaceWiz);
         let mut app = Self {
+            #[cfg(windows)]
+            window_border: None,
             scan: None,
             watch: None,
             watch_status: None,
@@ -2435,6 +2447,10 @@ impl eframe::App for SpaceWizApp {
                 ui.label(RichText::new("Showing up to 100 recorded issues.").size(11.0).color(palette.muted));
             });
         self.finish_pending_settings_on_close(ctx);
+        #[cfg(windows)]
+        if let Some(border) = &mut self.window_border {
+            border.update(ctx);
+        }
     }
 }
 
