@@ -7,7 +7,7 @@ fn main() {
             .set("CompanyName", "BatchRouter")
             .set("ProductName", "SpaceWiz")
             .set("FileDescription", "SpaceWiz disk explorer")
-            .compile_for("spacewiz")
+            .compile()
             .expect("compile the SpaceWiz Windows icon resource");
     }
 }
