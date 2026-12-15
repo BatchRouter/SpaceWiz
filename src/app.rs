@@ -24,15 +24,7 @@ use crate::volumes::{self, Capacity, Volume};
 
 use wiz_ui::{Button, Header, Product};
 
-/// SpaceWiz's colours from the shared Wiz palette.
-const PALETTE: wiz_ui::Palette = Product::SpaceWiz.palette();
-pub(crate) const BG: Color32 = PALETTE.bg;
-pub(crate) const PANEL: Color32 = PALETTE.panel;
-pub(crate) const SURFACE: Color32 = PALETTE.surface;
-pub(crate) const LINE: Color32 = PALETTE.line;
-pub(crate) const TEXT: Color32 = PALETTE.text;
-pub(crate) const MUTED: Color32 = PALETTE.muted;
-pub(crate) const ACCENT: Color32 = PALETTE.accent;
+pub(crate) const SUCCESS: Color32 = Color32::from_rgb(120, 231, 187);
 pub(crate) use wiz_ui::{CONTROL_HEIGHT, text_edit as control_text_edit};
 
 #[derive(Clone)]
@@ -64,7 +56,7 @@ struct MapLayout {
 struct PreviewTile {
     bounds: egui::Rect,
     label: String,
-    color: Color32,
+    color: Option<Color32>,
     kind: NodeKind,
     bytes: u64,
 }
@@ -1149,6 +1141,7 @@ impl SpaceWizApp {
     }
 
     fn scan_dialog(&mut self, ctx: &egui::Context) {
+        let palette = wiz_ui::palette(ctx);
         if !self.show_scan_dialog {
             return;
         }
@@ -1200,7 +1193,7 @@ impl SpaceWizApp {
                 ui.label(
                     RichText::new("Folder, drive root, or network path")
                         .size(12.0)
-                        .color(MUTED),
+                        .color(palette.muted),
                 );
                 let response = ui.add(
                     control_text_edit(ui, &mut self.path_input)
@@ -1225,10 +1218,10 @@ impl SpaceWizApp {
                 }
                 let mut remember = self.scan_resume.enabled();
                 if ui
-                    .add_enabled(
-                        self.scan_resume.available(),
-                        egui::Checkbox::new(&mut remember, "Remember last scan on startup"),
-                    )
+                    .add_enabled_ui(self.scan_resume.available(), |ui| {
+                        wiz_ui::switch(ui, &mut remember, "Remember last scan on startup")
+                    })
+                    .inner
                     .on_hover_text("Turn this off to forget the saved location.")
                     .changed()
                 {
@@ -1239,7 +1232,11 @@ impl SpaceWizApp {
                 }
                 if !self.recent.is_empty() {
                     ui.add_space(14.0);
-                    ui.label(RichText::new("Recent locations").size(12.0).color(MUTED));
+                    ui.label(
+                        RichText::new("Recent locations")
+                            .size(12.0)
+                            .color(palette.muted),
+                    );
                     let mut selected = None;
                     for path in &self.recent {
                         if ui
@@ -1368,6 +1365,7 @@ impl SpaceWizApp {
     }
 
     fn inspector(&mut self, root_ui: &mut egui::Ui, ctx: &egui::Context) {
+        let palette = wiz_ui::palette(ctx);
         if self.selected.is_none() || self.workspace != Workspace::Explorer {
             return;
         }
@@ -1389,7 +1387,7 @@ impl SpaceWizApp {
             .default_size(272.0)
             .size_range(230.0..=370.0)
             .resizable(true)
-            .frame(egui::Frame::new().fill(PANEL).inner_margin(18))
+            .frame(egui::Frame::new().fill(palette.panel).inner_margin(18))
             .show_inside(root_ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.strong("Item details");
@@ -1410,6 +1408,7 @@ impl SpaceWizApp {
     }
 
     fn selection_panel(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let palette = wiz_ui::palette(ctx);
         let Some((entry, path)) = self.selected_entry() else {
             return;
         };
@@ -1422,12 +1421,12 @@ impl SpaceWizApp {
         );
         ui.add_space(8.0);
         ui.label(RichText::new(&entry.name).size(19.0).strong());
-        ui.label(RichText::new(icons::content_label(&entry.name, entry.kind)).color(MUTED));
+        ui.label(RichText::new(icons::content_label(&entry.name, entry.kind)).color(palette.muted));
         ui.add_space(14.0);
         ui.label(wiz_ui::fonts::heading(ui.ctx(), format_bytes(entry.bytes)).size(30.0));
-        ui.label(RichText::new("Logical size").size(11.0).color(MUTED)).on_hover_text("File lengths are counted for each path. Compressed or sparse files may occupy less disk space.");
+        ui.label(RichText::new("Logical size").size(11.0).color(palette.muted)).on_hover_text("File lengths are counted for each path. Compressed or sparse files may occupy less disk space.");
         if entry.kind == NodeKind::Directory {
-            ui.label(RichText::new(file_count(entry.files)).color(MUTED));
+            ui.label(RichText::new(file_count(entry.files)).color(palette.muted));
         }
         ui.add_space(18.0);
         if entry.kind == NodeKind::Directory
@@ -1446,7 +1445,7 @@ impl SpaceWizApp {
             ctx.copy_text(path.to_string_lossy().into_owned());
         }
         ui.add_space(18.0);
-        ui.label(RichText::new("Location").size(11.0).color(MUTED));
+        ui.label(RichText::new("Location").size(11.0).color(palette.muted));
         ui.label(RichText::new(path.display().to_string()).size(12.0));
     }
 
@@ -1463,17 +1462,18 @@ impl SpaceWizApp {
     }
 
     fn status_bar(&mut self, root_ui: &mut egui::Ui) {
+        let palette = wiz_ui::palette(root_ui.ctx());
         if self.workspace != Workspace::Explorer
             && self.scan.as_ref().is_none_or(|scan| scan.is_finished())
             && self.message.is_none()
         {
             return;
         }
-        egui::Panel::bottom("status").frame(egui::Frame::new().fill(PANEL).inner_margin(egui::Margin::symmetric(20, 9))).show_inside(root_ui, |ui| {
+        egui::Panel::bottom("status").frame(egui::Frame::new().fill(palette.panel).inner_margin(egui::Margin::symmetric(20, 9))).show_inside(root_ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 if let Some(scan) = &self.scan {
                     let progress = scan.progress();
-                    if progress.finished { icons::ui(ui, if progress.cancelled { Icon::Stop } else { Icon::Check }, 14.0, if progress.cancelled { MUTED } else { ACCENT }); }
+                    if progress.finished { icons::ui(ui, if progress.cancelled { Icon::Stop } else { Icon::Check }, 14.0, if progress.cancelled { palette.muted } else { SUCCESS }); }
                     let (status, detail) = if progress.cancelled {
                         ("Stopped · partial results", None)
                     } else if !progress.finished {
@@ -1489,19 +1489,19 @@ impl SpaceWizApp {
                     };
                     let status = ui.label(RichText::new(status).size(12.0));
                     if let Some(detail) = detail { status.on_hover_text(detail); }
-                    ui.label(RichText::new(format!("{} · {} · {:.1}s", file_count(progress.files), format_bytes(progress.bytes), progress.elapsed.as_secs_f64())).size(12.0).color(MUTED));
+                    ui.label(RichText::new(format!("{} · {} · {:.1}s", file_count(progress.files), format_bytes(progress.bytes), progress.elapsed.as_secs_f64())).size(12.0).color(palette.muted));
                     if progress.errors > 0 && ui.small_button(format!("{} issues", progress.errors)).clicked() { self.show_errors = true; }
-                    if progress.mounts > 0 { ui.label(RichText::new(format!("{} volumes skipped", progress.mounts)).size(11.0).color(MUTED)).on_hover_text("Each scan stays on its starting filesystem. Choose a mounted volume for a separate scan."); }
+                    if progress.mounts > 0 { ui.label(RichText::new(format!("{} volumes skipped", progress.mounts)).size(11.0).color(palette.muted)).on_hover_text("Each scan stays on its starting filesystem. Choose a mounted volume for a separate scan."); }
                     if !progress.finished && ui.small_button("Stop scan").clicked() { scan.cancel(); }
                     if !progress.finished
                         && let Some(path) = scan.active_directory()
                     {
                         let label = path.display().to_string();
                         let width = ui.available_width().clamp(120.0, 480.0);
-                        ui.add_sized([width, 16.0], egui::Label::new(RichText::new(&label).size(12.0).color(MUTED)).truncate())
+                        ui.add_sized([width, 16.0], egui::Label::new(RichText::new(&label).size(12.0).color(palette.muted)).truncate())
                             .on_hover_text(label);
                     }
-                } else { ui.label(RichText::new("Ready").size(12.0).color(MUTED)); }
+                } else { ui.label(RichText::new("Ready").size(12.0).color(palette.muted)); }
                 if let Some(message) = self.message.clone() {
                     ui.separator();
                     ui.label(RichText::new(message).size(12.0).color(Color32::from_rgb(244, 186, 114)));
@@ -1517,12 +1517,13 @@ impl SpaceWizApp {
     }
 
     fn empty(&mut self, ui: &mut egui::Ui) {
+        let palette = wiz_ui::palette(ui.ctx());
         egui::ScrollArea::vertical().show(ui, |ui| {
             ui.add_space((ui.available_height() * 0.13).clamp(18.0, 100.0));
             ui.horizontal(|ui| {
                 ui.add_space((ui.available_width() * 0.10).clamp(8.0, 100.0));
                 ui.vertical(|ui| {
-                    icons::ui(ui, Icon::Drive, 46.0, ACCENT);
+                    icons::ui(ui, Icon::Drive, 46.0, palette.accent);
                     ui.add_space(16.0);
                     let heading_size = if ui.available_width() < 500.0 {
                         30.0
@@ -1539,13 +1540,17 @@ impl SpaceWizApp {
                             "Choose a drive or network share, or use New scan for a folder.",
                         )
                         .size(15.0)
-                        .color(MUTED),
+                        .color(palette.muted),
                     );
                     ui.add_space(28.0);
                     self.volume_buttons(ui);
                     if !self.recent.is_empty() {
                         ui.add_space(26.0);
-                        ui.label(RichText::new("Recent locations").size(12.0).color(MUTED));
+                        ui.label(
+                            RichText::new("Recent locations")
+                                .size(12.0)
+                                .color(palette.muted),
+                        );
                         let mut selected = None;
                         for path in &self.recent {
                             if ui
@@ -1566,6 +1571,7 @@ impl SpaceWizApp {
     }
 
     fn content(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let palette = wiz_ui::palette(ctx);
         let current_name = self
             .view
             .crumbs
@@ -1613,7 +1619,11 @@ impl SpaceWizApp {
             ui.add_space(6.0);
             let natural_width = ui
                 .painter()
-                .layout_no_wrap(current_name.clone(), FontId::proportional(25.0), TEXT)
+                .layout_no_wrap(
+                    current_name.clone(),
+                    FontId::proportional(25.0),
+                    palette.text,
+                )
                 .size()
                 .x
                 + 4.0;
@@ -1637,7 +1647,7 @@ impl SpaceWizApp {
                         file_count(self.view.files)
                     ))
                     .size(12.0)
-                    .color(MUTED),
+                    .color(palette.muted),
                 );
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1687,14 +1697,16 @@ impl SpaceWizApp {
                         {
                             if ui
                                 .add(
-                                    egui::Button::new(RichText::new(name).size(11.0).color(MUTED))
-                                        .frame(false),
+                                    egui::Button::new(
+                                        RichText::new(name).size(11.0).color(palette.muted),
+                                    )
+                                    .frame(false),
                                 )
                                 .clicked()
                             {
                                 self.enter(*id);
                             }
-                            icons::ui(ui, Icon::ChevronRight, 11.0, MUTED);
+                            icons::ui(ui, Icon::ChevronRight, 11.0, palette.muted);
                         }
                     });
                 });
@@ -1715,7 +1727,7 @@ impl SpaceWizApp {
                         "Double-click or press Enter to open a folder"
                     })
                     .size(11.0)
-                    .color(MUTED),
+                    .color(palette.muted),
                 );
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1739,7 +1751,7 @@ impl SpaceWizApp {
                 if response.changed() {
                     self.apply_filter();
                 }
-                icons::ui(ui, Icon::Search, 16.0, MUTED);
+                icons::ui(ui, Icon::Search, 16.0, palette.muted);
             });
         });
         ui.add_space(10.0);
@@ -1817,7 +1829,8 @@ impl SpaceWizApp {
     }
 
     fn map(&mut self, ui: &mut egui::Ui, rect: egui::Rect, ctx: &egui::Context) {
-        ui.painter().rect_filled(rect, 8.0, BG);
+        let palette = wiz_ui::palette(ctx);
+        ui.painter().rect_filled(rect, 8.0, palette.bg);
         if self
             .map_cache
             .as_ref()
@@ -1842,7 +1855,7 @@ impl SpaceWizApp {
                 Align2::CENTER_CENTER,
                 text,
                 FontId::proportional(16.0),
-                MUTED,
+                palette.muted,
             );
             return;
         }
@@ -1854,7 +1867,7 @@ impl SpaceWizApp {
                         region.rect,
                         &format!("{items} other items"),
                         *bytes,
-                        SURFACE,
+                        palette.surface,
                         false,
                         false,
                     );
@@ -1890,7 +1903,7 @@ impl SpaceWizApp {
                     ui.painter().rect_stroke(
                         region.rect,
                         3.0,
-                        Stroke::new(1.5_f32, ACCENT),
+                        Stroke::new(1.5_f32, palette.accent),
                         egui::StrokeKind::Inside,
                     );
                     ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -1986,6 +1999,7 @@ impl SpaceWizApp {
     }
 
     fn file_list(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let palette = wiz_ui::palette(ctx);
         let mut keyboard_selection = None;
         if self.filtered.count > 0
             && !ctx.egui_wants_keyboard_input()
@@ -2040,7 +2054,7 @@ impl SpaceWizApp {
                 Align2::LEFT_CENTER,
                 label,
                 FontId::proportional(11.0),
-                MUTED,
+                palette.muted,
             );
         }
         if show_share {
@@ -2049,7 +2063,7 @@ impl SpaceWizApp {
                 Align2::LEFT_CENTER,
                 "Share",
                 FontId::proportional(11.0),
-                MUTED,
+                palette.muted,
             );
         }
         if wide {
@@ -2058,7 +2072,7 @@ impl SpaceWizApp {
                 Align2::LEFT_CENTER,
                 "Type",
                 FontId::proportional(11.0),
-                MUTED,
+                palette.muted,
             );
         }
         ui.separator();
@@ -2074,7 +2088,7 @@ impl SpaceWizApp {
                 } else {
                     "Discovering files…"
                 })
-                .color(MUTED),
+                .color(palette.muted),
             );
             return;
         }
@@ -2108,13 +2122,13 @@ impl SpaceWizApp {
                     )
                 });
                 let fill = if self.selected == Some(entry.id) {
-                    ACCENT.gamma_multiply(0.13)
+                    palette.accent.gamma_multiply(0.13)
                 } else if response.hovered() {
-                    SURFACE
+                    palette.surface
                 } else if row.is_multiple_of(2) {
-                    PANEL.gamma_multiply(0.55)
+                    palette.panel.gamma_multiply(0.55)
                 } else {
-                    BG
+                    palette.bg
                 };
                 ui.painter().rect_filled(rect, 4.0, fill);
                 icons::draw(
@@ -2134,14 +2148,14 @@ impl SpaceWizApp {
                     ),
                     &entry.name,
                     13.0,
-                    TEXT,
+                    palette.text,
                 );
                 ui.painter().text(
                     egui::pos2(size_x, rect.center().y),
                     Align2::LEFT_CENTER,
                     format_bytes(entry.bytes),
                     FontId::proportional(12.0),
-                    TEXT,
+                    palette.text,
                 );
                 if show_share {
                     let share = if self.view.bytes > 0 {
@@ -2153,7 +2167,7 @@ impl SpaceWizApp {
                         egui::pos2(share_x, rect.center().y - 2.0),
                         Vec2::new(34.0, 4.0),
                     );
-                    ui.painter().rect_filled(bar, 2.0, LINE);
+                    ui.painter().rect_filled(bar, 2.0, palette.line);
                     ui.painter().rect_filled(
                         egui::Rect::from_min_size(bar.min, Vec2::new(34.0 * share as f32, 4.0)),
                         2.0,
@@ -2164,7 +2178,7 @@ impl SpaceWizApp {
                         Align2::LEFT_CENTER,
                         format!("{:.1}%", share * 100.0),
                         FontId::proportional(11.0),
-                        MUTED,
+                        palette.muted,
                     );
                 }
                 if wide {
@@ -2173,7 +2187,7 @@ impl SpaceWizApp {
                         Align2::LEFT_CENTER,
                         icons::content_label(&entry.name, entry.kind),
                         FontId::proportional(11.0),
-                        MUTED,
+                        palette.muted,
                     );
                 }
                 if response.clicked() {
@@ -2229,6 +2243,7 @@ impl eframe::App for SpaceWizApp {
     }
 
     fn ui(&mut self, root_ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let palette = wiz_ui::palette(root_ui.ctx());
         let ctx = &root_ui.ctx().clone();
         let mut volumes_updated = false;
         if let Some(receiver) = &self.volume_discovery {
@@ -2347,7 +2362,7 @@ impl eframe::App for SpaceWizApp {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
-                    .fill(BG)
+                    .fill(palette.bg)
                     .inner_margin(egui::Margin::symmetric(20, 10)),
             )
             .show_inside(root_ui, |ui| {
@@ -2391,11 +2406,11 @@ impl eframe::App for SpaceWizApp {
                     });
                 egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
                     for error in errors {
-                        ui.label(RichText::new(error).size(12.0).color(MUTED));
+                        ui.label(RichText::new(error).size(12.0).color(palette.muted));
                         ui.separator();
                     }
                 });
-                ui.label(RichText::new("Showing up to 100 recorded issues.").size(11.0).color(MUTED));
+                ui.label(RichText::new("Showing up to 100 recorded issues.").size(11.0).color(palette.muted));
             });
         self.finish_pending_settings_on_close(ctx);
     }
@@ -2456,6 +2471,7 @@ fn remove_shortcut_menu(response: &egui::Response, path: &Path, removed: &mut Op
 }
 
 fn volume_card(ui: &mut egui::Ui, volume: &Volume, width: f32) -> egui::Response {
+    let palette = wiz_ui::palette(ui.ctx());
     let height = if volume.is_network { 78.0 } else { 96.0 };
     let (_, rect) = ui.allocate_space(Vec2::new(width, height));
     let response = ui.interact(
@@ -2471,14 +2487,14 @@ fn volume_card(ui: &mut egui::Ui, volume: &Volume, width: f32) -> egui::Response
     }
     let painter = ui.painter().with_clip_rect(rect.shrink(8.0));
     let outline = if response.hovered() || response.has_focus() {
-        ACCENT
+        palette.accent
     } else {
-        LINE
+        palette.line
     };
     ui.painter().rect(
         rect,
         10,
-        PANEL,
+        palette.panel,
         Stroke::new(1.0_f32, outline),
         egui::StrokeKind::Inside,
     );
@@ -2490,7 +2506,7 @@ fn volume_card(ui: &mut egui::Ui, volume: &Volume, width: f32) -> egui::Response
         } else {
             Icon::Drive
         },
-        ACCENT,
+        palette.accent,
     );
     let label = if volume.label.ends_with(':') {
         volume.path.to_string_lossy().into_owned()
@@ -2507,7 +2523,7 @@ fn volume_card(ui: &mut egui::Ui, volume: &Volume, width: f32) -> egui::Response
         job.wrap.max_rows = 1;
         painter.galley(rect.min + Vec2::new(x, y), painter.layout_job(job), color);
     };
-    draw_line(&label, 52.0, 19.0, 17.0, TEXT);
+    draw_line(&label, 52.0, 19.0, 17.0, palette.text);
     let capacity = volume.capacity.filter(|_| !volume.is_network);
     let capacity_text = capacity.map(|capacity| {
         format!(
@@ -2517,23 +2533,23 @@ fn volume_card(ui: &mut egui::Ui, volume: &Volume, width: f32) -> egui::Response
         )
     });
     if let Some((capacity, capacity_text)) = capacity.zip(capacity_text.as_deref()) {
-        draw_line(capacity_text, 16.0, 54.0, 12.0, MUTED);
+        draw_line(capacity_text, 16.0, 54.0, 12.0, palette.muted);
         let bar = egui::Rect::from_min_size(
             rect.min + Vec2::new(16.0, 80.0),
             Vec2::new((rect.width() - 32.0).max(0.0), 5.0),
         );
-        painter.rect_filled(bar, 3, LINE);
+        painter.rect_filled(bar, 3, palette.line);
         let used = 1.0 - capacity.free as f64 / capacity.total.max(1) as f64;
         let fill = egui::Rect::from_min_size(
             bar.min,
             Vec2::new(bar.width() * used.clamp(0.0, 1.0) as f32, bar.height()),
         );
-        painter.rect_filled(fill, 3, ACCENT);
+        painter.rect_filled(fill, 3, palette.accent);
     } else if volume.is_network {
         let target = volume.network_path.as_deref().unwrap_or(&volume.path);
-        draw_line(&target.to_string_lossy(), 16.0, 49.0, 12.0, MUTED);
+        draw_line(&target.to_string_lossy(), 16.0, 49.0, 12.0, palette.muted);
     } else {
-        draw_line("Scan volume", 16.0, 64.0, 12.0, ACCENT);
+        draw_line("Scan volume", 16.0, 64.0, 12.0, palette.accent);
     }
     let description = format!(
         "{label}\nScan {} {}{}",
@@ -2557,14 +2573,19 @@ fn volume_card(ui: &mut egui::Ui, volume: &Volume, width: f32) -> egui::Response
 }
 
 fn tab_button(ui: &mut egui::Ui, selected: bool, label: &str) -> egui::Response {
+    let palette = wiz_ui::palette(ui.ctx());
     ui.add(
         egui::Button::new(
             RichText::new(label)
-                .color(if selected { ACCENT } else { MUTED })
+                .color(if selected {
+                    palette.accent
+                } else {
+                    palette.muted
+                })
                 .strong(),
         )
         .fill(if selected {
-            ACCENT.gamma_multiply(0.12)
+            palette.accent.gamma_multiply(0.12)
         } else {
             Color32::TRANSPARENT
         })
@@ -2595,15 +2616,17 @@ fn paint_tile(
     selected: bool,
     directory: bool,
 ) {
+    let palette = wiz_ui::theme::current(Product::SpaceWiz);
     let typography = tile_typography(rect, false);
-    let fill = tint(BG, color, if directory { 0.25 } else { 0.50 });
+    let fill = tint(palette.bg, color, if directory { 0.25 } else { 0.50 });
     ui.painter().rect_filled(rect, 5.0, fill);
     if directory && rect.height() > typography.header {
         let header = egui::Rect::from_min_max(
             rect.min,
             egui::pos2(rect.right(), rect.top() + typography.header - 4.0),
         );
-        ui.painter().rect_filled(header, 5.0, tint(BG, color, 0.34));
+        ui.painter()
+            .rect_filled(header, 5.0, tint(palette.bg, color, 0.34));
     }
     ui.painter().rect_stroke(
         rect,
@@ -2611,9 +2634,9 @@ fn paint_tile(
         Stroke::new(
             if selected { 2.0_f32 } else { 1.0_f32 },
             if selected {
-                ACCENT
+                palette.accent
             } else {
-                tint(BG, color, 0.64)
+                tint(palette.bg, color, 0.64)
             },
         ),
         egui::StrokeKind::Inside,
@@ -2653,7 +2676,7 @@ fn paint_tile(
         ),
         name,
         typography.name,
-        TEXT,
+        palette.text,
     );
     if rect.width() > 70.0 && rect.height() >= typography.header - 3.0 {
         map_label(
@@ -2671,7 +2694,7 @@ fn paint_tile(
             ),
             &format_bytes(bytes),
             typography.metric,
-            tint(TEXT, color, 0.16),
+            tint(palette.text, color, 0.16),
         );
     }
 }
@@ -2738,18 +2761,19 @@ fn map_label(ui: &egui::Ui, rect: egui::Rect, text: &str, size: f32, color: Colo
 }
 
 fn paint_preview(ui: &egui::Ui, tile: &PreviewTile) {
+    let palette = wiz_ui::theme::current(Product::SpaceWiz);
     let folder = tile.kind == NodeKind::Directory;
-    let color = tile.color;
+    let color = tile.color.unwrap_or(palette.muted);
     let typography = tile_typography(tile.bounds, true);
     ui.painter().rect_filled(
         tile.bounds,
         3.0,
-        tint(BG, color, if folder { 0.29 } else { 0.56 }),
+        tint(palette.bg, color, if folder { 0.29 } else { 0.56 }),
     );
     ui.painter().rect_stroke(
         tile.bounds,
         3.0,
-        Stroke::new(0.8_f32, tint(BG, color, 0.66)),
+        Stroke::new(0.8_f32, tint(palette.bg, color, 0.66)),
         egui::StrokeKind::Inside,
     );
     if tile.bounds.width() < 38.0 || tile.bounds.height() < 18.0 {
@@ -2780,7 +2804,7 @@ fn paint_preview(ui: &egui::Ui, tile: &PreviewTile) {
         ),
         &tile.label,
         typography.name,
-        TEXT,
+        palette.text,
     );
     if tile.bounds.width() >= 78.0
         && typography.header >= 38.0
@@ -2801,7 +2825,7 @@ fn paint_preview(ui: &egui::Ui, tile: &PreviewTile) {
             ),
             &format_bytes(tile.bytes),
             typography.metric,
-            tint(TEXT, color, 0.18),
+            tint(palette.text, color, 0.18),
         );
     }
 }
@@ -2857,7 +2881,7 @@ fn collect_previews(
             output.push(PreviewTile {
                 bounds,
                 label: format!("+{} more", format_count(tile.items as u64)),
-                color: MUTED,
+                color: None,
                 kind: NodeKind::Other,
                 bytes: tile.bytes,
             });
@@ -2869,7 +2893,7 @@ fn collect_previews(
         output.push(PreviewTile {
             bounds,
             label,
-            color,
+            color: Some(color),
             kind: node.kind,
             bytes: tile.bytes,
         });
