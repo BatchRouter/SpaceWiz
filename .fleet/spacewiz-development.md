@@ -91,3 +91,8 @@ The live Windows index moved to D:. A content digest over all entries and roots 
 ## ShellWiz themes
 
 - [x] F103 Use the shared Wiz theme for desktop controls and custom drawing. All 125 tests passed on Windows along with strict Clippy and the release build. The shared UI is pinned to [CoreWiz](https://github.com/BatchRouter/CoreWiz/commit/98a90d9d38b3e7ae92e9092ec68c0cbffda9acd0).
+
+## EWZ release packaging
+
+- [x] Rebuild the 0.6.4 package set with the original checked native archives. Confirm the EWZ matches the [installer checksums](https://github.com/BatchRouter/CoreWiz/blob/64f43f788dd660871375f07b15094f3ffebe3be3/scripts/ewz/candidate-SHA256SUMS). Reject a changed checksum list in the tag job.
+- [ ] Verify the new package on all four native systems. After promotion and release, compare anonymous downloads against SHA256SUMS.txt before updating links.
