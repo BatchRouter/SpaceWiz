@@ -7,6 +7,9 @@ repo=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 fixture=$(mktemp -d)
 trap 'rm -rf -- "$fixture"' EXIT
 
+bash "$repo/packaging/linux/test-appimage.sh" "$dist/spacewiz-linux-x64.AppImage" \
+    swz "spacewiz-scan $version" "^SpaceWiz $version\$"
+
 deb="$dist/spacewiz-linux-x64.deb"
 desktop=org.spacewiz.SpaceWiz
 [[ "$(dpkg-deb -f "$deb" Architecture)" == amd64 ]]

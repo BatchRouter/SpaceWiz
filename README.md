@@ -45,11 +45,11 @@ You can review the installer source before running it. [PowerShell installer](in
 | Windows x64 | [Setup EXE](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip) |
 | macOS with Apple Silicon | [Universal DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Apple Silicon DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-apple-silicon.dmg) | [Apple Silicon tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-apple-darwin.tar.gz) |
 | macOS with Intel | [Universal DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Intel DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-intel.dmg) | [Intel tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-apple-darwin.tar.gz) |
-| Linux x64 | [DEB](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb) · [RPM](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm) | [Tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb) · [RPM](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.AppImage) · [Tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz) |
 
 - **Windows.** Run the setup EXE, or extract the ZIP and open `spacewiz.exe`.
 - **macOS.** Open a DMG and drag SpaceWiz into Applications, or extract the tar archive and open `SpaceWiz.app`.
-- **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`.
+- **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`. To use the AppImage, make it executable with `chmod +x` and open it. It needs no installation or administrator rights. Run `./spacewiz-linux-x64.AppImage swz` for the terminal scanner. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument.
 
 ### Scoop for Windows x64
 
@@ -73,10 +73,10 @@ The quick-install commands above fetch these same scripts. You can also download
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.4 -Interactive
+& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.5 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.6.4'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.4`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.6.5'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.5`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
@@ -90,7 +90,7 @@ Compare the downloaded file’s SHA-256 hash with the entry for that filename in
 <summary>Platform requirements, signing, and Linux app menu setup</summary>
 
 - **Windows.** Setup installs for the current user, adds a Start menu shortcut, and puts the terminal scanner on the user’s `PATH`. The Windows executables are unsigned, so SmartScreen may show a prompt. Vertical mouse wheel scrolling follows the Windows mouse setting. If the app reports a missing `VCRUNTIME140.dll`, install the [Microsoft Visual C++ v14 Redistributable for x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/#latest-supported-redistributable-version).
-- **Linux.** The archive is built on Ubuntu 24.04 and uses OpenGL/EGL on Wayland or X11. If X11 startup reports a missing `libxkbcommon-x11.so`, run `sudo apt install libxkbcommon-x11-0` on Ubuntu or Debian. If the file picker is unavailable, enter a location in **New scan**. Older distributions may need a [build from source](#build-from-source).
+- **Linux.** The packages are built on Ubuntu 22.04 and uses OpenGL/EGL on Wayland or X11. If X11 startup reports a missing `libxkbcommon-x11.so`, run `sudo apt install libxkbcommon-x11-0` on Ubuntu or Debian. If the file picker is unavailable, enter a location in **New scan**. Older distributions may need a [build from source](#build-from-source).
 - **macOS.** The DMG app bundles are ad-hoc signed and ship without Apple notarization. For a Gatekeeper prompt, see [Apple’s instructions for opening an app from an unidentified developer](https://support.apple.com/en-us/102445).
 
 To add SpaceWiz to the Linux desktop app menu, run these commands from the extracted archive with `~/.local/bin` on your desktop session’s `PATH`.

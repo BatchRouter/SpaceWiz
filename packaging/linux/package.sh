@@ -14,6 +14,8 @@ deb="$stage/deb"
 docs="$deb/usr/share/doc/spacewiz"
 
 desktop-file-validate "$portable/share/applications/$desktop.desktop"
+bash "$(dirname -- "$0")/appimage.sh" "$portable" "$portable/share/applications/$desktop.desktop" \
+    "$portable/share/icons/hicolor/scalable/apps/$desktop.svg" spacewiz x64 "$output/spacewiz-linux-x64.AppImage"
 mkdir -p "$deb/DEBIAN" "$deb/usr/bin" "$docs" "$stage/debian"
 install -m 755 "$portable/spacewiz" "$portable/spacewiz-scan" "$portable/swz" "$deb/usr/bin/"
 install -Dm 644 "$portable/share/applications/$desktop.desktop" "$deb/usr/share/applications/$desktop.desktop"
