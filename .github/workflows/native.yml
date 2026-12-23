@@ -59,17 +59,20 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y squashfs-tools fuse3 rpm rpm2cpio cpio dpkg-dev desktop-file-utils libegl1-mesa-dev libgl1-mesa-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+          sudo apt-get install -y squashfs-tools zsync fuse3 rpm rpm2cpio cpio dpkg-dev desktop-file-utils libegl1-mesa-dev libgl1-mesa-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
       - name: Install stable Rust
         run: |
           rustup toolchain install stable --profile minimal --component clippy --target ${{ matrix.target }}
           rustup default stable
-      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+      - name: Restore Cargo downloads
+        id: cargo-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
           key: cargo-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-${{ matrix.target }}-
       - name: Check release version
         shell: bash
         run: |
@@ -84,6 +87,15 @@ jobs:
         run: cargo test --locked --no-default-features --target ${{ matrix.target }}
       - name: Build release
         run: cargo build --locked --release --target ${{ matrix.target }}
+      # PRs read the dev cache. Saving from them only leaves copies no other branch can use.
+      - name: Save Cargo downloads
+        if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
       - name: Smoke test release scanner
         shell: bash
         run: |
@@ -272,6 +284,7 @@ jobs:
           cd dist
           assets=(
             spacewiz-linux-x64.AppImage
+            spacewiz-linux-x64.AppImage.zsync
             spacewiz-linux-x64.rpm
             spacewiz-macos-universal.dmg
             spacewiz-x86_64-apple-darwin.tar.gz
@@ -288,6 +301,8 @@ jobs:
           diff -u <(printf '%s\n' "${assets[@]}" | LC_ALL=C sort) <(printf '%s\n' * | LC_ALL=C sort)
           sha256sum "${assets[@]}" > SHA256SUMS.txt
           for asset in "${assets[@]}" SHA256SUMS.txt; do
+            # Update tools find this file by its embedded pattern.
+            if [[ "$asset" == *.zsync ]]; then continue; fi
             for guide in ../README.md ../site/index.html "../docs/releases/$version.md"; do
               grep -Fq "/$asset" "$guide" || { echo "Missing download link for $asset in $guide" >&2; exit 1; }
             done
