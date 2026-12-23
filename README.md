@@ -49,7 +49,7 @@ You can review the installer source before running it. [PowerShell installer](in
 
 - **Windows.** Run the setup EXE, or extract the ZIP and open `spacewiz.exe`.
 - **macOS.** Open a DMG and drag SpaceWiz into Applications, or extract the tar archive and open `SpaceWiz.app`.
-- **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`. To use the AppImage, make it executable with `chmod +x` and open it. It needs no installation or administrator rights. Run `./spacewiz-linux-x64.AppImage swz` for the terminal scanner. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument.
+- **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`. To use the AppImage, make it executable with `chmod +x` and open it. It needs no installation or administrator rights. Run `./spacewiz-linux-x64.AppImage swz` for the terminal scanner. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
 
 ### Scoop for Windows x64
 
@@ -73,10 +73,10 @@ The quick-install commands above fetch these same scripts. You can also download
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.5 -Interactive
+& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.6 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.6.5'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.5`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.6.6'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.6`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
