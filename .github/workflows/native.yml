@@ -45,7 +45,7 @@ jobs:
         include:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-          - os: ubuntu-24.04
+          - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
           - os: macos-26
             target: aarch64-apple-darwin
@@ -59,7 +59,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm rpm2cpio cpio dpkg-dev desktop-file-utils libegl1-mesa-dev libgl1-mesa-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+          sudo apt-get install -y squashfs-tools fuse3 rpm rpm2cpio cpio dpkg-dev desktop-file-utils libegl1-mesa-dev libgl1-mesa-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-0 libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
       - name: Install stable Rust
         run: |
           rustup toolchain install stable --profile minimal --component clippy --target ${{ matrix.target }}
@@ -139,7 +139,7 @@ jobs:
           mkdir -m 700 "$fixture/runtime"
           printf 'SpaceWiz' > "$fixture/scan/sample.txt"
           tar -xzf "dist/spacewiz-${{ matrix.target }}.tar.gz" -C "$fixture/archive"
-          version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
+          version="$SPACEWIZ_VERSION"
           env -u WAYLAND_DISPLAY HOME="$fixture/home" XDG_RUNTIME_DIR="$fixture/runtime" LIBGL_ALWAYS_SOFTWARE=1 \
             xvfb-run -a bash -se -- "$fixture" "$version" <<'SH'
           "$1/archive/spacewiz" "$1/scan" &
@@ -271,6 +271,7 @@ jobs:
           cp install.ps1 install.sh dist/
           cd dist
           assets=(
+            spacewiz-linux-x64.AppImage
             spacewiz-linux-x64.rpm
             spacewiz-macos-universal.dmg
             spacewiz-x86_64-apple-darwin.tar.gz
