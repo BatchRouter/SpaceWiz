@@ -177,7 +177,9 @@ fn explorer_receives_a_folder_with_commas_as_one_quoted_argument() {
 #[cfg(target_os = "macos")]
 fn show(path: &Path, directory: bool) -> io::Result<()> {
     let mut command = std::process::Command::new("/usr/bin/open");
-    if directory {
+    // Finder launches an application bundle that it is asked to open. Select
+    // bundles in their parent folder instead.
+    if directory && !is_package(path) {
         command.args(["-a", "Finder"]);
     } else {
         command.arg("-R");
@@ -187,6 +189,25 @@ fn show(path: &Path, directory: bool) -> io::Result<()> {
     } else {
         Err(io::Error::other("Finder could not show this item"))
     }
+}
+
+#[cfg(target_os = "macos")]
+fn is_package(path: &Path) -> bool {
+    use objc2_app_kit::NSWorkspace;
+    use objc2_foundation::NSString;
+
+    path.to_str().is_none_or(|path| {
+        NSWorkspace::sharedWorkspace().isFilePackageAtPath(&NSString::from_str(path))
+    })
+}
+
+#[cfg(all(test, target_os = "macos"))]
+#[test]
+fn application_bundles_are_packages_and_plain_folders_are_not() {
+    assert!(is_package(Path::new(
+        "/System/Library/CoreServices/Finder.app"
+    )));
+    assert!(!is_package(Path::new("/usr/bin")));
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
