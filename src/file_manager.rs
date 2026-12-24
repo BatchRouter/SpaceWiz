@@ -66,9 +66,9 @@ fn show(path: &Path, directory: bool) -> io::Result<()> {
         if !path.is_dir() {
             return Err(io::Error::other("the folder is no longer available"));
         }
-        std::process::Command::new(explorer_path()?)
-            .arg(path)
-            .spawn()?;
+        let mut command = std::process::Command::new(explorer_path()?);
+        add_folder(&mut command, path)?;
+        command.spawn()?;
         return Ok(());
     }
 
@@ -98,6 +98,29 @@ fn show(path: &Path, directory: bool) -> io::Result<()> {
             return Err(io::Error::from_raw_os_error(status));
         }
     }
+    Ok(())
+}
+
+/// Explorer ends an unquoted argument at a comma, and `arg` quotes only paths
+/// with spaces. Quote the folder so that its name cannot become a second
+/// argument, and end it with a separator so that it cannot name a program
+/// beside it.
+#[cfg(windows)]
+fn add_folder(command: &mut std::process::Command, path: &Path) -> io::Result<()> {
+    use std::os::windows::{ffi::OsStrExt, process::CommandExt};
+
+    // Win32 forbids quotes in names, but a foreign filesystem may contain one.
+    if path
+        .as_os_str()
+        .encode_wide()
+        .any(|unit| unit == u16::from(b'"'))
+    {
+        return Err(io::Error::other("the folder name contains a quote"));
+    }
+    let mut quoted = std::ffi::OsString::from("\"");
+    quoted.push(path.join(""));
+    quoted.push("\"");
+    command.raw_arg(quoted);
     Ok(())
 }
 
@@ -132,10 +155,60 @@ fn explorer_is_resolved_inside_the_system_windows_directory() {
     assert_eq!(path.file_name().unwrap(), "explorer.exe");
 }
 
+#[cfg(all(test, windows))]
+#[test]
+fn explorer_receives_one_quoted_folder_with_a_trailing_separator() {
+    for (path, expected) in [
+        (r"E:\photos,setup", r#""explorer.exe" "E:\photos,setup\""#),
+        (r"E:\a b, c", r#""explorer.exe" "E:\a b, c\""#),
+        (r"C:\", r#""explorer.exe" "C:\""#),
+    ] {
+        let mut command = std::process::Command::new("explorer.exe");
+        add_folder(&mut command, Path::new(path)).unwrap();
+        assert_eq!(format!("{command:?}"), expected);
+    }
+    let mut command = std::process::Command::new("explorer.exe");
+    assert!(add_folder(&mut command, Path::new("E:\\a\"b")).is_err());
+}
+
+/// Opens Explorer windows, so it only runs in CI.
+#[cfg(all(test, windows))]
+#[test]
+fn explorer_shows_the_folder() {
+    if std::env::var_os("CI").is_none() {
+        return;
+    }
+    let root = std::env::temp_dir().join(format!("spacewiz-explorer-{}", std::process::id()));
+    for name in ["photos,root", "a b, c", "Report"] {
+        let folder = root.join(name);
+        std::fs::create_dir_all(&folder).unwrap();
+        reveal(&folder, true).unwrap();
+        let script = format!(
+            "foreach ($try in 1..40) {{ \
+               foreach ($window in (New-Object -ComObject Shell.Application).Windows()) {{ \
+                 if ((Split-Path -Leaf $window.Document.Folder.Self.Path) -eq '{name}') {{ $window.Quit(); exit 0 }} \
+               }}; Start-Sleep -Milliseconds 500 }}; \
+             (New-Object -ComObject Shell.Application).Windows() | % {{ $_.Document.Folder.Self.Path }}; exit 1"
+        );
+        let output = std::process::Command::new("powershell.exe")
+            .args(["-NoProfile", "-Command", &script])
+            .output()
+            .unwrap();
+        let shown = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success(),
+            "{name} is not shown, only: {shown}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[cfg(target_os = "macos")]
 fn show(path: &Path, directory: bool) -> io::Result<()> {
     let mut command = std::process::Command::new("/usr/bin/open");
-    if directory {
+    // Finder launches an application bundle that it is asked to open. Select
+    // bundles in their parent folder instead.
+    if directory && !is_package(path) {
         command.args(["-a", "Finder"]);
     } else {
         command.arg("-R");
@@ -145,6 +218,25 @@ fn show(path: &Path, directory: bool) -> io::Result<()> {
     } else {
         Err(io::Error::other("Finder could not show this item"))
     }
+}
+
+#[cfg(target_os = "macos")]
+fn is_package(path: &Path) -> bool {
+    use objc2_app_kit::NSWorkspace;
+    use objc2_foundation::NSString;
+
+    path.to_str().is_none_or(|path| {
+        NSWorkspace::sharedWorkspace().isFilePackageAtPath(&NSString::from_str(path))
+    })
+}
+
+#[cfg(all(test, target_os = "macos"))]
+#[test]
+fn application_bundles_are_packages_and_plain_folders_are_not() {
+    assert!(is_package(Path::new(
+        "/System/Library/CoreServices/Finder.app"
+    )));
+    assert!(!is_package(Path::new("/usr/bin")));
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
