@@ -1105,51 +1105,53 @@ impl SpaceWizApp {
     }
 
     fn command_bar(&mut self, root_ui: &mut egui::Ui, _ctx: &egui::Context) {
-        Header::new(Product::SpaceWiz).show_inside(root_ui, |bar| {
-            bar.leading(|ui| {
-                for (workspace, icon, label) in [
-                    (Workspace::Explorer, Icon::Map, "Explorer"),
-                    (Workspace::Cleaner, Icon::Cleaner, "Cleaner"),
-                    (Workspace::Apps, Icon::Grid, "Installed apps"),
-                ] {
+        Header::new(Product::SpaceWiz)
+            .window()
+            .show_inside(root_ui, |bar| {
+                bar.leading(|ui| {
+                    for (workspace, icon, label) in [
+                        (Workspace::Explorer, Icon::Map, "Explorer"),
+                        (Workspace::Cleaner, Icon::Cleaner, "Cleaner"),
+                        (Workspace::Apps, Icon::Grid, "Installed apps"),
+                    ] {
+                        if ui
+                            .add(Button::tab(self.workspace == workspace, icon, label))
+                            .clicked()
+                        {
+                            self.workspace = workspace;
+                        }
+                    }
+                });
+                bar.trailing(|ui| {
                     if ui
-                        .add(Button::tab(self.workspace == workspace, icon, label))
+                        .add(Button::quiet(Icon::Settings, "Settings"))
+                        .on_hover_text("Settings (Ctrl+, / Cmd+,)")
                         .clicked()
                     {
-                        self.workspace = workspace;
+                        self.settings = Some(Default::default());
                     }
-                }
-            });
-            bar.trailing(|ui| {
-                if ui
-                    .add(Button::quiet(Icon::Settings, "Settings"))
-                    .on_hover_text("Settings (Ctrl+, / Cmd+,)")
-                    .clicked()
-                {
-                    self.settings = Some(Default::default());
-                }
-                if ui
-                    .add(Button::primary(Icon::Scan, "New scan"))
-                    .on_hover_text("Choose a drive, folder, or network path (Ctrl+O / Cmd+O)")
-                    .clicked()
-                {
-                    self.show_scan_dialog = true;
-                }
-                if self.workspace == Workspace::Explorer
-                    && self.scan.is_some()
-                    && ui
-                        .add(Button::secondary(Icon::Search, "Find"))
-                        .on_hover_text("Find any scanned file or folder (Ctrl+K / Cmd+K)")
+                    if ui
+                        .add(Button::primary(Icon::Scan, "New scan"))
+                        .on_hover_text("Choose a drive, folder, or network path (Ctrl+O / Cmd+O)")
                         .clicked()
-                {
-                    self.finder.open();
-                }
-                wiz_ui::button::menu(ui, Button::quiet(Icon::More, "Wiz family"), |ui| {
-                    ui.hyperlink_to("BatchRouter", "https://batchrouter.com");
-                    ui.hyperlink_to("StartWiz", "https://batchrouter.github.io/StartWiz/");
+                    {
+                        self.show_scan_dialog = true;
+                    }
+                    if self.workspace == Workspace::Explorer
+                        && self.scan.is_some()
+                        && ui
+                            .add(Button::secondary(Icon::Search, "Find"))
+                            .on_hover_text("Find any scanned file or folder (Ctrl+K / Cmd+K)")
+                            .clicked()
+                    {
+                        self.finder.open();
+                    }
+                    wiz_ui::button::menu(ui, Button::quiet(Icon::More, "Wiz family"), |ui| {
+                        ui.hyperlink_to("BatchRouter", "https://batchrouter.com");
+                        ui.hyperlink_to("StartWiz", "https://batchrouter.github.io/StartWiz/");
+                    });
                 });
             });
-        });
     }
 
     fn scan_dialog(&mut self, ctx: &egui::Context) {
