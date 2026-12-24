@@ -93,8 +93,11 @@ pub(super) fn open_task(root: &ScanRoot, task: &DirectoryTask) -> io::Result<Fil
         }
         match fs::openat2(&root.directory, path, DIRECTORY, Mode::empty(), resolve) {
             Ok(fd) => return Ok(fd.into()),
-            // Older kernels and syscall filters can lack openat2.
-            Err(rustix::io::Errno::NOSYS | rustix::io::Errno::PERM) => {}
+            // Older kernels and syscall filters can lack openat2, and it refuses
+            // paths of 4096 bytes or more. Opening one name at a time works.
+            Err(
+                rustix::io::Errno::NOSYS | rustix::io::Errno::PERM | rustix::io::Errno::NAMETOOLONG,
+            ) => {}
             Err(error) => return Err(error.into()),
         }
     }
