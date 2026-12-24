@@ -171,6 +171,38 @@ fn explorer_receives_one_quoted_folder_with_a_trailing_separator() {
     assert!(add_folder(&mut command, Path::new("E:\\a\"b")).is_err());
 }
 
+/// Opens Explorer windows, so it only runs in CI.
+#[cfg(all(test, windows))]
+#[test]
+fn explorer_shows_the_folder() {
+    if std::env::var_os("CI").is_none() {
+        return;
+    }
+    let root = std::env::temp_dir().join(format!("spacewiz-explorer-{}", std::process::id()));
+    for name in ["photos,root", "a b, c", "Report"] {
+        let folder = root.join(name);
+        std::fs::create_dir_all(&folder).unwrap();
+        reveal(&folder, true).unwrap();
+        let script = format!(
+            "foreach ($try in 1..40) {{ \
+               foreach ($window in (New-Object -ComObject Shell.Application).Windows()) {{ \
+                 if ((Split-Path -Leaf $window.Document.Folder.Self.Path) -eq '{name}') {{ $window.Quit(); exit 0 }} \
+               }}; Start-Sleep -Milliseconds 500 }}; \
+             (New-Object -ComObject Shell.Application).Windows() | % {{ $_.Document.Folder.Self.Path }}; exit 1"
+        );
+        let output = std::process::Command::new("powershell.exe")
+            .args(["-NoProfile", "-Command", &script])
+            .output()
+            .unwrap();
+        let shown = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success(),
+            "{name} is not shown, only: {shown}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[cfg(target_os = "macos")]
 fn show(path: &Path, directory: bool) -> io::Result<()> {
     let mut command = std::process::Command::new("/usr/bin/open");
