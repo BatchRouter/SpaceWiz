@@ -102,8 +102,9 @@ fn show(path: &Path, directory: bool) -> io::Result<()> {
 }
 
 /// Explorer ends an unquoted argument at a comma, and `arg` quotes only paths
-/// with spaces. Quote every folder below a root so that its name cannot become
-/// a second argument.
+/// with spaces. Quote the folder so that its name cannot become a second
+/// argument, and end it with a separator so that it cannot name a program
+/// beside it.
 #[cfg(windows)]
 fn add_folder(command: &mut std::process::Command, path: &Path) -> io::Result<()> {
     use std::os::windows::{ffi::OsStrExt, process::CommandExt};
@@ -116,14 +117,10 @@ fn add_folder(command: &mut std::process::Command, path: &Path) -> io::Result<()
     {
         return Err(io::Error::other("the folder name contains a quote"));
     }
-    if path.as_os_str().encode_wide().last() == Some(u16::from(b'\\')) {
-        command.arg(path);
-    } else {
-        let mut quoted = std::ffi::OsString::from("\"");
-        quoted.push(path);
-        quoted.push("\"");
-        command.raw_arg(quoted);
-    }
+    let mut quoted = std::ffi::OsString::from("\"");
+    quoted.push(path.join(""));
+    quoted.push("\"");
+    command.raw_arg(quoted);
     Ok(())
 }
 
@@ -160,11 +157,11 @@ fn explorer_is_resolved_inside_the_system_windows_directory() {
 
 #[cfg(all(test, windows))]
 #[test]
-fn explorer_receives_a_folder_with_commas_as_one_quoted_argument() {
+fn explorer_receives_one_quoted_folder_with_a_trailing_separator() {
     for (path, expected) in [
-        (r"E:\photos,setup", r#""explorer.exe" "E:\photos,setup""#),
-        (r"E:\a b, c", r#""explorer.exe" "E:\a b, c""#),
-        (r"C:\", r#""explorer.exe" "C:\\""#),
+        (r"E:\photos,setup", r#""explorer.exe" "E:\photos,setup\""#),
+        (r"E:\a b, c", r#""explorer.exe" "E:\a b, c\""#),
+        (r"C:\", r#""explorer.exe" "C:\""#),
     ] {
         let mut command = std::process::Command::new("explorer.exe");
         add_folder(&mut command, Path::new(path)).unwrap();
