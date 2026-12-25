@@ -76,6 +76,9 @@ impl MountId {
     }
 }
 
+/// Twice what Linux programs can open by path.
+const MAX_PATH_BYTES: usize = 8 << 10;
+
 pub(super) fn open_task(root: &ScanRoot, task: &DirectoryTask) -> io::Result<File> {
     let path = task
         .path
@@ -100,6 +103,11 @@ pub(super) fn open_task(root: &ScanRoot, task: &DirectoryTask) -> io::Result<Fil
             ) => {}
             Err(error) => return Err(error.into()),
         }
+    }
+    // This starts from the root for every folder, so a chain of thousands of
+    // nested folders would take hours.
+    if path.as_os_str().len() > MAX_PATH_BYTES {
+        return Err(rustix::io::Errno::NAMETOOLONG.into());
     }
     let mut directory = root.directory.try_clone()?;
     for name in path {

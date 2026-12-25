@@ -956,29 +956,32 @@ mod tests {
     #[test]
     fn folders_past_the_path_length_limit_are_counted() {
         use rustix::fs::{Mode, OFlags, mkdirat, openat};
-        let fixture = Fixture::new();
-        let name = "d".repeat(200);
-        let mut directory = platform::open_root(&fixture.0).unwrap();
-        for _ in 0..25 {
-            mkdirat(&directory, &name, Mode::RWXU).unwrap();
-            directory = openat(&directory, &name, OFlags::DIRECTORY, Mode::empty())
-                .unwrap()
-                .into();
-        }
-        let flags = OFlags::CREATE | OFlags::WRONLY;
-        let mut file = File::from(openat(&directory, "file", flags, Mode::RWXU).unwrap());
-        std::io::Write::write_all(&mut file, b"deep").unwrap();
-        for stay_on_filesystem in [false, true] {
-            let handle = ScanHandle::start(
-                fixture.0.clone(),
-                ScanOptions {
-                    stay_on_filesystem,
-                    ..ScanOptions::default()
-                },
-            );
-            handle.wait();
-            let progress = handle.progress();
-            assert_eq!((progress.files, progress.bytes, progress.errors), (1, 4, 0));
+        // The second chain is past what a scan can open in a reasonable time.
+        for (depth, expected) in [(25, (1, 4, 0)), (45, (0, 0, 1))] {
+            let fixture = Fixture::new();
+            let name = "d".repeat(200);
+            let mut directory = platform::open_root(&fixture.0).unwrap();
+            for _ in 0..depth {
+                mkdirat(&directory, &name, Mode::RWXU).unwrap();
+                directory = openat(&directory, &name, OFlags::DIRECTORY, Mode::empty())
+                    .unwrap()
+                    .into();
+            }
+            let flags = OFlags::CREATE | OFlags::WRONLY;
+            let mut file = File::from(openat(&directory, "file", flags, Mode::RWXU).unwrap());
+            std::io::Write::write_all(&mut file, b"deep").unwrap();
+            for stay_on_filesystem in [false, true] {
+                let handle = ScanHandle::start(
+                    fixture.0.clone(),
+                    ScanOptions {
+                        stay_on_filesystem,
+                        ..ScanOptions::default()
+                    },
+                );
+                handle.wait();
+                let progress = handle.progress();
+                assert_eq!((progress.files, progress.bytes, progress.errors), expected);
+            }
         }
     }
 
