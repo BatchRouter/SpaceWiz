@@ -26,7 +26,7 @@ use spacewiz::scanner;
 fn main() -> eframe::Result {
     let explicit_scan = std::env::args_os().nth(1).map(PathBuf::from);
     let native_options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
+        viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
             .with_app_id("org.spacewiz.SpaceWiz")
             .with_title(concat!("SpaceWiz ", env!("CARGO_PKG_VERSION")))
             .with_inner_size([1240.0, 800.0])

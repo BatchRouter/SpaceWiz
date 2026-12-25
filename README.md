@@ -73,10 +73,10 @@ The quick-install commands above fetch these same scripts. You can also download
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.6 -Interactive
+& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.7 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.6.6'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.6`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.6.7'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.7`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
@@ -159,7 +159,7 @@ Click the saved shortcut to scan using your existing access. To scan once withou
 
 Explorer reads directory entries and file metadata without opening file contents or elevating privileges. It reports access errors and continues where it can.
 
-- **Logical size** is the length of the files at their paths. Sparse or compressed files may occupy less space. Each name for a hard-linked file counts separately.
+- **Logical size** is the length of the files at their paths. Sparse or compressed files may occupy less space. Each name for a hard-linked file counts separately. On Windows, OneDrive and other cloud folders are scanned without downloading anything, and online-only files count only the space they take on this computer.
 - **Symlinks and Windows junctions** are listed and skipped. Scan a link’s target directly to explore it. On Linux and macOS, desktop scans stay on the starting filesystem. You can scan other mounted volumes separately.
 - **Scan time** depends on the drive, filesystem cache and directory tree. See the [reported fixtures and their conditions](docs/research.md).
 

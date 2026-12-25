@@ -1105,51 +1105,64 @@ impl SpaceWizApp {
     }
 
     fn command_bar(&mut self, root_ui: &mut egui::Ui, _ctx: &egui::Context) {
-        Header::new(Product::SpaceWiz).show_inside(root_ui, |bar| {
-            bar.leading(|ui| {
-                for (workspace, icon, label) in [
-                    (Workspace::Explorer, Icon::Map, "Explorer"),
-                    (Workspace::Cleaner, Icon::Cleaner, "Cleaner"),
-                    (Workspace::Apps, Icon::Grid, "Installed apps"),
-                ] {
+        // The menus lose their names first, then the tabs.
+        let width = root_ui.available_width();
+        fn short(button: Button<'_>, icon_only: bool) -> Button<'_> {
+            if icon_only {
+                button.icon_only()
+            } else {
+                button
+            }
+        }
+        Header::new(Product::SpaceWiz)
+            .window()
+            .show_inside(root_ui, |bar| {
+                bar.leading(|ui| {
+                    for (workspace, icon, label) in [
+                        (Workspace::Explorer, Icon::Map, "Explorer"),
+                        (Workspace::Cleaner, Icon::Cleaner, "Cleaner"),
+                        (Workspace::Apps, Icon::Grid, "Installed apps"),
+                    ] {
+                        let tab = Button::tab(self.workspace == workspace, icon, label);
+                        if ui.add(short(tab, width < 960.0)).clicked() {
+                            self.workspace = workspace;
+                        }
+                    }
+                });
+                bar.trailing(|ui| {
                     if ui
-                        .add(Button::tab(self.workspace == workspace, icon, label))
+                        .add(short(
+                            Button::quiet(Icon::Settings, "Settings"),
+                            width < 1125.0,
+                        ))
+                        .on_hover_text("Settings (Ctrl+, / Cmd+,)")
                         .clicked()
                     {
-                        self.workspace = workspace;
+                        self.settings = Some(Default::default());
                     }
-                }
-            });
-            bar.trailing(|ui| {
-                if ui
-                    .add(Button::quiet(Icon::Settings, "Settings"))
-                    .on_hover_text("Settings (Ctrl+, / Cmd+,)")
-                    .clicked()
-                {
-                    self.settings = Some(Default::default());
-                }
-                if ui
-                    .add(Button::primary(Icon::Scan, "New scan"))
-                    .on_hover_text("Choose a drive, folder, or network path (Ctrl+O / Cmd+O)")
-                    .clicked()
-                {
-                    self.show_scan_dialog = true;
-                }
-                if self.workspace == Workspace::Explorer
-                    && self.scan.is_some()
-                    && ui
-                        .add(Button::secondary(Icon::Search, "Find"))
-                        .on_hover_text("Find any scanned file or folder (Ctrl+K / Cmd+K)")
+                    if ui
+                        .add(Button::primary(Icon::Scan, "New scan"))
+                        .on_hover_text("Choose a drive, folder, or network path (Ctrl+O / Cmd+O)")
                         .clicked()
-                {
-                    self.finder.open();
-                }
-                wiz_ui::button::menu(ui, Button::quiet(Icon::More, "Wiz family"), |ui| {
-                    ui.hyperlink_to("BatchRouter", "https://batchrouter.com");
-                    ui.hyperlink_to("StartWiz", "https://batchrouter.github.io/StartWiz/");
+                    {
+                        self.show_scan_dialog = true;
+                    }
+                    if self.workspace == Workspace::Explorer
+                        && self.scan.is_some()
+                        && ui
+                            .add(Button::secondary(Icon::Search, "Find"))
+                            .on_hover_text("Find any scanned file or folder (Ctrl+K / Cmd+K)")
+                            .clicked()
+                    {
+                        self.finder.open();
+                    }
+                    let family = short(Button::quiet(Icon::More, "Wiz family"), width < 1125.0);
+                    wiz_ui::button::menu(ui, family, |ui| {
+                        ui.hyperlink_to("BatchRouter", "https://batchrouter.com");
+                        ui.hyperlink_to("StartWiz", "https://batchrouter.github.io/StartWiz/");
+                    });
                 });
             });
-        });
     }
 
     fn scan_dialog(&mut self, ctx: &egui::Context) {
@@ -3475,6 +3488,46 @@ mod navigation_tests {
         let (entry, selected_path) = app.selected_entry().unwrap();
         assert_eq!(entry.kind, NodeKind::File);
         assert_eq!(selected_path, path);
+    }
+
+    /// The header's buttons stay apart at every width.
+    #[test]
+    fn header_buttons_stay_apart() {
+        let ctx = egui::Context::default();
+        let mut app = SpaceWizApp::new(&ctx, None);
+        // With a scan the Find button is there as well.
+        app.begin_scan(concat!(env!("CARGO_MANIFEST_DIR"), "/src").into());
+        for width in (790..=1300).step_by(5) {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(width as f32, 540.0),
+                )),
+                ..Default::default()
+            };
+            let _ = ctx.run_ui(input, |ui| app.command_bar(ui, &ctx));
+            let buttons: Vec<egui::Rect> = ctx.viewport(|viewport| {
+                let layers = viewport.prev_pass.widgets.layers();
+                layers
+                    .flat_map(|(_, widgets)| widgets)
+                    .filter(|widget| {
+                        widget.sense.senses_click()
+                            && !widget.sense.senses_drag()
+                            // The edges that resize the window are lower than any button.
+                            && widget.rect.height() > 20.0
+                            && widget.rect.bottom() < wiz_ui::header::HEIGHT
+                    })
+                    .map(|widget| widget.rect)
+                    .collect()
+            });
+            assert!(buttons.len() >= 10, "{width}: {buttons:?}");
+            for (index, a) in buttons.iter().enumerate() {
+                for b in &buttons[index + 1..] {
+                    let apart = !a.expand(0.9).intersects(b.expand(0.9));
+                    assert!(apart, "{width}: {a:?} and {b:?}");
+                }
+            }
+        }
     }
 
     #[test]

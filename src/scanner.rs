@@ -409,7 +409,8 @@ impl Drop for ScanHandle {
 }
 
 fn classify(metadata: &Metadata) -> NodeKind {
-    if metadata.file_type().is_symlink() || directory_reparse_point(metadata) {
+    // On Windows this is true for junctions too, and false for cloud folders.
+    if metadata.file_type().is_symlink() {
         NodeKind::Symlink
     } else if metadata.is_dir() {
         NodeKind::Directory
@@ -420,15 +421,16 @@ fn classify(metadata: &Metadata) -> NodeKind {
     }
 }
 
-#[cfg(windows)]
-fn directory_reparse_point(metadata: &Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt;
-    metadata.is_dir() && metadata.file_attributes() & 0x400 != 0
-}
-
-#[cfg(not(windows))]
-fn directory_reparse_point(_: &Metadata) -> bool {
-    false
+/// The length of the selected file, as far as it takes space on this disk.
+fn local_length(metadata: &Metadata) -> u64 {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if metadata.file_attributes() & platform::NOT_ON_DISK != 0 {
+            return 0;
+        }
+    }
+    metadata.len()
 }
 
 fn initialize(scan: &Shared, root: PathBuf, _options: ScanOptions) -> Option<ScanRoot> {
@@ -436,7 +438,7 @@ fn initialize(scan: &Shared, root: PathBuf, _options: ScanOptions) -> Option<Sca
         Ok(metadata) => {
             let kind = classify(&metadata);
             let bytes = if kind == NodeKind::File {
-                metadata.len()
+                local_length(&metadata)
             } else {
                 0
             };
@@ -948,6 +950,39 @@ mod tests {
         )
         .unwrap();
         assert_eq!(names, [OsString::from("original")]);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn folders_past_the_path_length_limit_are_counted() {
+        use rustix::fs::{Mode, OFlags, mkdirat, openat};
+        // The second chain is past what a scan can open in a reasonable time.
+        for (depth, expected) in [(25, (1, 4, 0)), (45, (0, 0, 1))] {
+            let fixture = Fixture::new();
+            let name = "d".repeat(200);
+            let mut directory = platform::open_root(&fixture.0).unwrap();
+            for _ in 0..depth {
+                mkdirat(&directory, &name, Mode::RWXU).unwrap();
+                directory = openat(&directory, &name, OFlags::DIRECTORY, Mode::empty())
+                    .unwrap()
+                    .into();
+            }
+            let flags = OFlags::CREATE | OFlags::WRONLY;
+            let mut file = File::from(openat(&directory, "file", flags, Mode::RWXU).unwrap());
+            std::io::Write::write_all(&mut file, b"deep").unwrap();
+            for stay_on_filesystem in [false, true] {
+                let handle = ScanHandle::start(
+                    fixture.0.clone(),
+                    ScanOptions {
+                        stay_on_filesystem,
+                        ..ScanOptions::default()
+                    },
+                );
+                handle.wait();
+                let progress = handle.progress();
+                assert_eq!((progress.files, progress.bytes, progress.errors), expected);
+            }
+        }
     }
 
     #[cfg(unix)]

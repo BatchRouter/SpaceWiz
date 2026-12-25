@@ -57,6 +57,9 @@ pub(super) fn update(
                 queue.push_back((path.parent().unwrap().to_owned(), false));
                 continue;
             }
+            // One folder that cannot be listed keeps what is known about it.
+            // Failing here would end change watching for the whole scan.
+            Err(_) if path != root.path => continue,
             Err(error) => return Err(error),
         };
         if stopped() {
