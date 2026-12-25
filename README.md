@@ -8,7 +8,7 @@
 
 **[Download the universal installer for SpaceWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
 
-Windows x64 · macOS Intel and Apple Silicon · Linux x64.
+Windows, macOS and Linux, on x64 and ARM64.
 
 Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick SpaceWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
 
@@ -17,7 +17,7 @@ Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz,
 
 The installers download the latest release, check the package against the release’s SHA-256 manifest, and install the app and both terminal commands for your account.
 
-### Windows x64
+### Windows
 
 Run in PowerShell.
 
@@ -40,16 +40,18 @@ You can review the installer source before running it. [PowerShell installer](in
 
 ### Downloads
 
-| System | Install | Portable |
+| System | Installer | Without installing |
 | --- | --- | --- |
-| Windows x64 | [Setup EXE](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip) |
-| macOS with Apple Silicon | [Universal DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Apple Silicon DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-apple-silicon.dmg) | [Apple Silicon tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-apple-darwin.tar.gz) |
-| macOS with Intel | [Universal DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg) · [Intel DMG](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-intel.dmg) | [Intel tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-apple-darwin.tar.gz) |
-| Linux x64 | [DEB](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb) · [RPM](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.AppImage) · [Tar archive](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz) |
+| Every system, with [ExeWiz](https://github.com/BatchRouter/ExeWiz) | [SpaceWiz-Setup.ewz](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SpaceWiz-Setup.ewz) |  |
+| Windows x64 | [Setup](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe) | [ZIP](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip) |
+| Windows ARM64 | [Setup](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-arm64-setup.exe) | [ZIP](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-pc-windows-msvc.zip) |
+| macOS 11 or later | [Disk image](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg), [Package](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.pkg), [Disk image for Apple silicon](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-apple-silicon.dmg), [Disk image for Intel](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-intel.dmg) | [Apple silicon](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-apple-darwin.tar.gz), [Intel](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-apple-darwin.tar.gz) |
+| Linux x64 | [DEB](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb), [RPM](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm) | [AppImage](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.AppImage), [tar.gz](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux ARM64 | [DEB](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-arm64.deb), [RPM](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-arm64.rpm) | [AppImage](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-arm64.AppImage), [tar.gz](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-unknown-linux-gnu.tar.gz) |
 
 - **Windows.** Run the setup EXE, or extract the ZIP and open `spacewiz.exe`.
 - **macOS.** Open a DMG and drag SpaceWiz into Applications, or extract the tar archive and open `SpaceWiz.app`.
-- **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. From the extracted tar archive, run `./spacewiz`. To use the AppImage, make it executable with `chmod +x` and open it. It needs no installation or administrator rights. Run `./spacewiz-linux-x64.AppImage swz` for the terminal scanner. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
+- **Linux.** Run `sudo apt install ./spacewiz-linux-x64.deb` on Debian-based systems or `sudo dnf install ./spacewiz-linux-x64.rpm` on Fedora. The files for ARM64 have `arm64` or `aarch64` in their name. From the extracted tar archive, run `./spacewiz`. To use the AppImage, make it executable with `chmod +x` and open it. It needs no installation or administrator rights. Run `./spacewiz-linux-x64.AppImage swz` for the terminal scanner. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
 
 ### Scoop for Windows x64
 
@@ -67,16 +69,16 @@ The quick-install commands above fetch these same scripts. You can also download
 
 | System | Script | Run after downloading |
 | --- | --- | --- |
-| Windows x64 | [install.ps1](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.ps1) | `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` |
+| Windows | [install.ps1](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.ps1) | `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` |
 | macOS and Linux | [install.sh](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.sh) | `sh ./install.sh` |
 
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.6.8 -Interactive
+& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.7.0 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.6.8'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.6.8`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.7.0'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.7.0`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
@@ -268,7 +270,7 @@ cargo +stable-x86_64-pc-windows-msvc run --locked --release --bin spacewiz -- 'C
 
 ### Linux
 
-On Ubuntu 24.04, install the compiler and desktop development libraries, then run SpaceWiz. Other distributions use the corresponding OpenGL/EGL, Wayland, X11, XCB and xkbcommon development packages. [Native build workflow](.github/workflows/native.yml)
+On Ubuntu 24.04, install the compiler and desktop development libraries, then run SpaceWiz. Other distributions use the corresponding OpenGL/EGL, Wayland, X11, XCB and xkbcommon development packages. [BuildWiz](https://github.com/BatchRouter/BuildWiz) makes the packages, with the settings in [packaging/app.toml](packaging/app.toml).
 
 ```sh
 sudo apt update
