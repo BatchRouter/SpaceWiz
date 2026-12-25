@@ -300,6 +300,8 @@ cargo test --locked --all-targets
 cargo test --locked --no-default-features
 ```
 
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
+
 ## The Wiz family
 
 Explore BatchRouter’s desktop and terminal tools on [StartWiz](https://batchrouter.github.io/StartWiz/).
