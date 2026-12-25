@@ -159,7 +159,7 @@ Click the saved shortcut to scan using your existing access. To scan once withou
 
 Explorer reads directory entries and file metadata without opening file contents or elevating privileges. It reports access errors and continues where it can.
 
-- **Logical size** is the length of the files at their paths. Sparse or compressed files may occupy less space. Each name for a hard-linked file counts separately.
+- **Logical size** is the length of the files at their paths. Sparse or compressed files may occupy less space. Each name for a hard-linked file counts separately. On Windows, OneDrive and other cloud folders are scanned without downloading anything, and online-only files count only the space they take on this computer.
 - **Symlinks and Windows junctions** are listed and skipped. Scan a link’s target directly to explore it. On Linux and macOS, desktop scans stay on the starting filesystem. You can scan other mounted volumes separately.
 - **Scan time** depends on the drive, filesystem cache and directory tree. See the [reported fixtures and their conditions](docs/research.md).
 

@@ -720,6 +720,32 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn a_folder_that_cannot_be_listed_does_not_stop_an_update() {
+        use std::os::unix::fs::PermissionsExt;
+        let fixture = Fixture::new();
+        let locked = fixture.0.join("locked");
+        let open = fixture.0.join("open");
+        fs::create_dir(&locked).unwrap();
+        fs::create_dir(&open).unwrap();
+        let scan = ScanHandle::start(fixture.0.clone(), OPTIONS);
+        scan.wait();
+        fs::write(open.join("new"), b"new").unwrap();
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+        // "locked" sorts first, so "open" is only reached if the update goes on.
+        let result = reconcile::update(
+            &scan.shared,
+            &fixture.0,
+            BTreeSet::from([locked.clone(), open]),
+            BTreeSet::new(),
+            || false,
+        );
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(result.unwrap());
+        assert_eq!(scan.progress().bytes, 3);
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn live_scan_never_imports_content_below_a_symlink() {
         use std::os::unix::fs::symlink;
         let fixture = Fixture::new();
