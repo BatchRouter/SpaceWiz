@@ -24,6 +24,10 @@ use eframe::egui;
 use spacewiz::scanner;
 
 fn main() -> eframe::Result {
+    if std::env::args_os().skip(1).eq(["--version"]) {
+        println!("spacewiz {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     let explicit_scan = std::env::args_os().nth(1).map(PathBuf::from);
     let native_options = eframe::NativeOptions {
         viewport: wiz_ui::frameless(egui::ViewportBuilder::default())

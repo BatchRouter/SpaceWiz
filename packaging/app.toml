@@ -1,0 +1,35 @@
+# What BuildWiz needs to know about SpaceWiz. All settings:
+# https://github.com/BatchRouter/BuildWiz#settings
+name = "SpaceWiz"
+id = "org.spacewiz.SpaceWiz"
+ewz-id = "com.batchrouter.spacewiz"
+publisher = "BatchRouter <hello@batchrouter.com>"
+publisher-url = "https://batchrouter.com"
+git-libraries = ["BatchRouter/CoreWiz"]
+commands = ["spacewiz-scan", "swz"]
+# StartWiz, Scoop, ShellWiz and the install scripts know the files by these names.
+archives = "spacewiz-{target}"
+checksums = "SHA256SUMS.txt"
+summary = "Explore disk usage with an interactive treemap"
+description = """
+SpaceWiz shows what fills a drive, as a map of your files and folders, and
+helps you review caches and installed apps. spacewiz-scan, also available as
+swz, counts files in a terminal."""
+
+[linux]
+categories = "Utility;FileTools;"
+section = "utils"
+
+[macos]
+app-in-archive = true
+each-processor = [".dmg"]
+
+[windows]
+# Never change it: an update finds the installed copy by this id.
+id = "0DFE5C9D-E1B1-4E17-AE1C-80C6D190FEB1"
+shortcut-id = "org.spacewiz.SpaceWiz"
+
+[test]
+linux = ["cargo test --locked --no-default-features"]
+windows = ["cargo test --locked --no-default-features"]
+macos = ["cargo test --locked --no-default-features"]

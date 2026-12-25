@@ -94,7 +94,7 @@
         <p class="hero-description">Open the largest folders in a live disk map and see which files account for the space.</p>
         <div class="ewz-panel">
           <a class="button primary ewz-download" href="https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz">Download universal installer <span class="ewz-extension">.ewz</span></a>
-          <p class="ewz-platforms">Windows x64 · macOS Intel and Apple Silicon · Linux x64</p>
+          <p class="ewz-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
           <p>Open the file with <a href="https://batchrouter.github.io/ExeWiz/">ExeWiz</a>. In StartWiz, tick SpaceWiz and choose Install. You can also use a native download below.</p>
           <p><a href="https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS">Installer SHA-256 checksums</a></p>
         </div>
@@ -231,18 +231,20 @@ spacewiz-scan --threads 1 'C:\Users'</code></pre>
         <div class="download-heading"><div><h2 id="download-title">Install SpaceWiz</h2></div><p>The commands verify the package’s SHA-256 hash before installing for your account.</p></div>
         <div class="ewz-panel">
           <a class="button primary ewz-download" href="https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz">Download universal installer <span class="ewz-extension">.ewz</span></a>
-          <p class="ewz-platforms">Windows x64 · macOS Intel and Apple Silicon · Linux x64</p>
-          <p>Open the file with <a href="https://batchrouter.github.io/ExeWiz/">ExeWiz</a>. In StartWiz, tick SpaceWiz and choose Install. You can also use a native download below.</p>
+          <p class="ewz-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
+          <p>Open the file with <a href="https://batchrouter.github.io/ExeWiz/">ExeWiz</a>. In StartWiz, tick SpaceWiz and choose Install. You can also open <a href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SpaceWiz-Setup.ewz">SpaceWiz-Setup.ewz</a>, which installs only SpaceWiz on every system, or use a native download below.</p>
           <p><a href="https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS">Installer SHA-256 checksums</a></p>
         </div>
         <div class="download-grid">
           <article class="download-card">
-            <h3>Windows x64</h3>
+            <h3>Windows</h3>
             <p>Run in Windows PowerShell 5.1 or PowerShell 7.</p>
             <pre class="install-command"><code>irm https://batchrouter.github.io/SpaceWiz/install.ps1 | iex</code></pre>
             <div class="download-options">
-              <a class="download-button download-primary" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe">Windows setup <span>EXE</span></a>
-              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip">Portable ZIP <span>ZIP</span></a>
+              <a class="download-button download-primary" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-x64-setup.exe">Windows setup for x64 <span>EXE</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-windows-arm64-setup.exe">Windows setup for ARM64 <span>EXE</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-pc-windows-msvc.zip">Portable for x64 <span>ZIP</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-pc-windows-msvc.zip">Portable for ARM64 <span>ZIP</span></a>
               <a class="download-button" href="https://batchrouter.github.io/StartWiz/#product-space">Install with Scoop <span>StartWiz</span></a>
             </div>
           </article>
@@ -252,6 +254,7 @@ spacewiz-scan --threads 1 'C:\Users'</code></pre>
             <pre class="install-command"><code>curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh</code></pre>
             <div class="download-options">
               <a class="download-button download-primary" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.dmg">Universal disk image <span>DMG</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-universal.pkg">Universal package <span>PKG</span></a>
               <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-apple-silicon.dmg">Apple Silicon disk image <span>DMG</span></a>
               <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-macos-intel.dmg">Intel disk image <span>DMG</span></a>
               <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-apple-darwin.tar.gz">Portable for Apple Silicon <span>TAR.GZ</span></a>
@@ -259,21 +262,25 @@ spacewiz-scan --threads 1 'C:\Users'</code></pre>
             </div>
           </article>
           <article class="download-card">
-            <h3>Linux x64</h3>
+            <h3>Linux</h3>
             <p>Run in a terminal to add SpaceWiz to your app menu and the scanner to <code>~/.local/bin</code>.</p>
             <pre class="install-command"><code>curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh</code></pre>
             <div class="download-options">
-              <a class="download-button download-primary" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb">Debian and Ubuntu <span>DEB</span></a>
-              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm">Fedora <span>RPM</span></a>
-              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.AppImage">Portable app <span>APPIMAGE</span></a>
-              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz">Portable archive <span>TAR.GZ</span></a>
+              <a class="download-button download-primary" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.deb">Debian and Ubuntu, x64 <span>DEB</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.rpm">Fedora, x64 <span>RPM</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-x64.AppImage">Portable app, x64 <span>APPIMAGE</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-x86_64-unknown-linux-gnu.tar.gz">Portable archive, x64 <span>TAR.GZ</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-arm64.deb">Debian and Ubuntu, ARM64 <span>DEB</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-arm64.rpm">Fedora, ARM64 <span>RPM</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-linux-arm64.AppImage">Portable app, ARM64 <span>APPIMAGE</span></a>
+              <a class="download-button" href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/spacewiz-aarch64-unknown-linux-gnu.tar.gz">Portable archive, ARM64 <span>TAR.GZ</span></a>
             </div>
           </article>
         </div>
         <div class="release-links"><a href="https://github.com/BatchRouter/SpaceWiz/releases/latest">Release notes</a><a href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a><a href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.ps1">PowerShell installer</a><a href="https://github.com/BatchRouter/SpaceWiz/releases/latest/download/install.sh">Shell installer</a><a href="https://github.com/BatchRouter/SpaceWiz#build-from-source">Build from source</a><a href="https://github.com/BatchRouter/SpaceWiz#terminal-scanner">Terminal scanner</a></div>
         <div class="setup-notes">
           <details><summary>Opening the macOS download</summary><p>The macOS app bundles are signed ad hoc and ship without Apple notarization. macOS may ask you to review the downloaded app before opening it. <a href="https://support.apple.com/en-us/102445">Apple’s guide to opening downloaded apps</a></p></details>
-          <details><summary>Windows or Linux setup help</summary><p>If Windows reports a missing <code>VCRUNTIME140.dll</code>, install Microsoft’s Visual C++ x64 Redistributable. Linux needs a working OpenGL/EGL setup under Wayland or X11. If X11 reports a missing <code>libxkbcommon-x11.so</code>, install <code>libxkbcommon-x11-0</code> on Ubuntu or Debian. If your desktop has no file picker portal, enter a path under New scan. <a href="https://github.com/BatchRouter/SpaceWiz#install">Read the setup notes</a></p></details>
+          <details><summary>Windows or Linux setup help</summary><p>Linux needs a working OpenGL/EGL setup under Wayland or X11. If X11 reports a missing <code>libxkbcommon-x11.so</code>, install <code>libxkbcommon-x11-0</code> on Ubuntu or Debian. If your desktop has no file picker portal, enter a path under New scan. <a href="https://github.com/BatchRouter/SpaceWiz#install">Read the setup notes</a></p></details>
         </div>
       </div>
     </section>
