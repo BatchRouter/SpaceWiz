@@ -4,7 +4,9 @@ use std::fs::{self, TryLockError};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
-use crate::settings::{config_directory, local_file_options, replace_file, require_regular_file};
+use wiz_base::save::replace_with;
+
+use crate::settings::{config_directory, local_file_options, require_regular_file};
 
 const STATE_NAME: &str = "network-locations-v1.txt";
 const LOCK_NAME: &str = "network-locations.lock";
@@ -318,7 +320,7 @@ fn read_locations(path: &Path) -> io::Result<SavedLocations> {
 }
 
 fn write_locations(state_path: &Path, locations: &[PathBuf]) -> io::Result<()> {
-    replace_file(state_path, |temporary| {
+    replace_with(state_path, |temporary| {
         for location in locations {
             let location = location
                 .to_str()

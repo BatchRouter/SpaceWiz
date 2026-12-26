@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 
 use crate::file_manager::reveal;
 use eframe::egui::{self, Align2, Color32, FontId, RichText, Sense, Stroke, Vec2};
+use wiz_base::size::size;
 
 use crate::apps_ui::InstalledAppsUi;
 use crate::cleaner_ui::CleanerUi;
@@ -1448,7 +1449,7 @@ impl SpaceWizApp {
         ui.label(RichText::new(&entry.name).size(19.0).strong());
         ui.label(RichText::new(icons::content_label(&entry.name, entry.kind)).color(palette.muted));
         ui.add_space(14.0);
-        ui.label(wiz_ui::fonts::heading(ui.ctx(), format_bytes(entry.bytes)).size(30.0));
+        ui.label(wiz_ui::fonts::heading(ui.ctx(), size(entry.bytes)).size(30.0));
         ui.label(RichText::new("Logical size").size(11.0).color(palette.muted)).on_hover_text("File lengths are counted for each path. Compressed or sparse files may occupy less disk space.");
         if entry.kind == NodeKind::Directory {
             ui.label(RichText::new(file_count(entry.files)).color(palette.muted));
@@ -1514,7 +1515,7 @@ impl SpaceWizApp {
                     };
                     let status = ui.label(RichText::new(status).size(12.0));
                     if let Some(detail) = detail { status.on_hover_text(detail); }
-                    ui.label(RichText::new(format!("{} · {} · {:.1}s", file_count(progress.files), format_bytes(progress.bytes), progress.elapsed.as_secs_f64())).size(12.0).color(palette.muted));
+                    ui.label(RichText::new(format!("{} · {} · {:.1}s", file_count(progress.files), size(progress.bytes), progress.elapsed.as_secs_f64())).size(12.0).color(palette.muted));
                     if progress.errors > 0 && ui.small_button(format!("{} issues", progress.errors)).clicked() { self.show_errors = true; }
                     if progress.mounts > 0 { ui.label(RichText::new(format!("{} volumes skipped", progress.mounts)).size(11.0).color(palette.muted)).on_hover_text("Each scan stays on its starting filesystem. Choose a mounted volume for a separate scan."); }
                     if !progress.finished && ui.small_button("Stop scan").clicked() { scan.cancel(); }
@@ -1668,7 +1669,7 @@ impl SpaceWizApp {
                 ui.label(
                     RichText::new(format!(
                         "{} · {}",
-                        format_bytes(self.view.bytes),
+                        size(self.view.bytes),
                         file_count(self.view.files)
                     ))
                     .size(12.0)
@@ -1936,7 +1937,7 @@ impl SpaceWizApp {
                         ui.label(RichText::new(&entry.name).strong());
                         ui.label(format!(
                             "{} · {}",
-                            format_bytes(entry.bytes),
+                            size(entry.bytes),
                             crate::icons::content_label(&entry.name, entry.kind)
                         ));
                         if entry.kind == NodeKind::Directory {
@@ -1953,7 +1954,7 @@ impl SpaceWizApp {
                     response.clone().on_hover_text(format!(
                         "{} smaller entries · {}\nSwitch to List to see every entry.",
                         format_count(*items as u64),
-                        format_bytes(*bytes)
+                        size(*bytes)
                     ));
                 }
             }
@@ -2142,7 +2143,7 @@ impl SpaceWizApp {
                             "{}, {}, {}",
                             entry.name,
                             icons::content_label(&entry.name, entry.kind),
-                            format_bytes(entry.bytes)
+                            size(entry.bytes)
                         ),
                     )
                 });
@@ -2178,7 +2179,7 @@ impl SpaceWizApp {
                 ui.painter().text(
                     egui::pos2(size_x, rect.center().y),
                     Align2::LEFT_CENTER,
-                    format_bytes(entry.bytes),
+                    size(entry.bytes),
                     FontId::proportional(12.0),
                     palette.text,
                 );
@@ -2560,13 +2561,8 @@ fn volume_card(ui: &mut egui::Ui, volume: &Volume, width: f32) -> egui::Response
     };
     draw_line(&label, 52.0, 19.0, 17.0, palette.text);
     let capacity = volume.capacity.filter(|_| !volume.is_network);
-    let capacity_text = capacity.map(|capacity| {
-        format!(
-            "{} free of {}",
-            format_bytes(capacity.free),
-            format_bytes(capacity.total)
-        )
-    });
+    let capacity_text = capacity
+        .map(|capacity| format!("{} free of {}", size(capacity.free), size(capacity.total)));
     if let Some((capacity, capacity_text)) = capacity.zip(capacity_text.as_deref()) {
         draw_line(capacity_text, 16.0, 54.0, 12.0, palette.muted);
         let bar = egui::Rect::from_min_size(
@@ -2727,7 +2723,7 @@ fn paint_tile(
                     rect.top() + typography.header - 4.0,
                 ),
             ),
-            &format_bytes(bytes),
+            &size(bytes),
             typography.metric,
             tint(palette.text, color, 0.16),
         );
@@ -2858,7 +2854,7 @@ fn paint_preview(ui: &egui::Ui, tile: &PreviewTile) {
                     tile.bounds.top() + typography.header - 3.0,
                 ),
             ),
-            &format_bytes(tile.bytes),
+            &size(tile.bytes),
             typography.metric,
             tint(palette.text, color, 0.18),
         );
@@ -2960,19 +2956,6 @@ fn entry_color(name: &str, kind: NodeKind) -> Color32 {
         Icon::Warning => Color32::from_rgb(237, 162, 132),
         _ => Color32::from_rgb(151, 169, 190),
     }
-}
-
-pub fn format_bytes(bytes: u64) -> String {
-    const UNITS: [&str; 6] = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
-    if bytes < 1024 {
-        return format!("{bytes} B");
-    }
-    let exponent = ((bytes as f64).log(1024.0).floor() as usize).min(UNITS.len() - 1);
-    format!(
-        "{:.1} {}",
-        bytes as f64 / 1024_f64.powi(exponent as i32),
-        UNITS[exponent]
-    )
 }
 
 fn file_count(count: u64) -> String {
@@ -3986,11 +3969,7 @@ mod volume_card_tests {
             if let Some(capacity) = capacity {
                 assert!(has_text(
                     &output,
-                    &format!(
-                        "{} free of {}",
-                        format_bytes(capacity.free),
-                        format_bytes(capacity.total)
-                    )
+                    &format!("{} free of {}", size(capacity.free), size(capacity.total))
                 ));
             }
             for pressed in [true, false] {

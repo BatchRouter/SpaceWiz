@@ -7,10 +7,11 @@ use std::time::{Duration, SystemTime};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{CONTROL_HEIGHT, control_text_edit, format_bytes};
+use crate::app::{CONTROL_HEIGHT, control_text_edit};
 use crate::cache_catalog::TargetKind;
 use crate::cleaner::{self, CleanupPreview, CleanupReport, CleanupTarget};
 use crate::icons::{self, Icon};
+use wiz_base::size::size;
 
 const AMBER: Color32 = Color32::from_rgb(246, 180, 95);
 const ROW_HEIGHT: f32 = 40.0;
@@ -164,7 +165,7 @@ impl CleanerUi {
                     egui::Frame::new().fill(palette.surface).corner_radius(10).inner_margin(16).show(ui, |ui| {
                         ui.label(wiz_ui::fonts::heading(ui.ctx(), if report.cancelled || !report.retained_files.is_empty() { "Cleanup stopped" } else { "Cleanup finished" }).size(20.0));
                         ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new(format!("{} of logical data removed", format_bytes(report.freed_bytes))).color(crate::app::SUCCESS).strong());
+                            ui.label(RichText::new(format!("{} of logical data removed", size(report.freed_bytes))).color(crate::app::SUCCESS).strong());
                             ui.label(format!("{} files deleted", report.deleted_files));
                             ui.label(RichText::new(format!("{} files skipped", report.skipped_files)).color(palette.muted));
                         });
@@ -937,7 +938,7 @@ impl Review {
                         });
                         ui.vertical(|ui| {
                             ui.set_width(right);
-                            ui.label(RichText::new(format_bytes(entry.bytes)));
+                            ui.label(RichText::new(size(entry.bytes)));
                             ui.label(
                                 RichText::new(format!(
                                     "{} days old",
@@ -1202,7 +1203,7 @@ fn days_old(now: SystemTime, modified: SystemTime) -> u64 {
 }
 
 fn review_bytes(bytes: u128) -> String {
-    format_bytes(bytes.min(u128::from(u64::MAX)) as u64)
+    size(bytes.min(u128::from(u64::MAX)) as u64)
 }
 
 fn group_description(group: &PreviewGroup) -> String {
@@ -1518,10 +1519,7 @@ mod tests {
         let review = cleaner.review.as_ref().unwrap();
         assert_eq!(review.selection.indices, HashSet::from([0]));
         assert_eq!(review.selection.group_counts, vec![1]);
-        assert!(has_text(
-            &output,
-            &format!("1 selected · {}", format_bytes(1024))
-        ));
+        assert!(has_text(&output, &format!("1 selected · {}", size(1024))));
 
         let review = text_position(&output, "Review deletion…");
         click(&ctx, &mut cleaner, review);
@@ -1549,16 +1547,13 @@ mod tests {
             cleaner.review.as_ref().unwrap().selection.indices,
             HashSet::from([1])
         );
-        assert!(has_text(
-            &output,
-            &format!("1 selected · {}", format_bytes(2048))
-        ));
+        assert!(has_text(&output, &format!("1 selected · {}", size(2048))));
         let clear = text_position(&output, "Clear selection");
         let output = click(&ctx, &mut cleaner, clear);
         let selection = &cleaner.review.as_ref().unwrap().selection;
         assert!(selection.indices.is_empty());
         assert_eq!(selection.group_counts, vec![0]);
-        assert!(has_text(&output, "0 selected · 0 B"));
+        assert!(has_text(&output, "0 selected · 0 bytes"));
         assert!(cleaner.job.is_none());
         assert!(std::fs::read_dir(&fixture.0).unwrap().next().is_none());
     }
@@ -1692,10 +1687,7 @@ mod tests {
             cleaner.review.as_ref().unwrap().selection.indices,
             HashSet::from([1])
         );
-        assert!(has_text(
-            &output,
-            &format!("1 selected · {}", format_bytes(2048))
-        ));
+        assert!(has_text(&output, &format!("1 selected · {}", size(2048))));
         let cache_name = text_position(&output, &cache.name);
         click(&ctx, &mut cleaner, cache_name);
         assert_eq!(cleaner.review.as_ref().unwrap().visible, vec![1]);
@@ -1727,7 +1719,7 @@ mod tests {
         assert!(group.partial && group.entries.is_empty());
         let ctx = context();
         let output = draw(&ctx, &mut cleaner, Vec::new());
-        assert!(has_text(&output, "0 listed files · 0 B · partial"));
+        assert!(has_text(&output, "0 listed files · 0 bytes · partial"));
         assert!(has_text(
             &output,
             "No eligible files were listed in these locations."
