@@ -23,7 +23,7 @@ use std::path::PathBuf;
 use eframe::egui;
 use spacewiz::scanner;
 
-fn main() -> eframe::Result {
+fn main() -> Result<(), String> {
     if std::env::args_os().skip(1).eq(["--version"]) {
         println!("spacewiz {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
@@ -39,11 +39,10 @@ fn main() -> eframe::Result {
                 eframe::icon_data::from_png_bytes(include_bytes!("../assets/spacewiz.png"))
                     .expect("valid bundled SpaceWiz icon"),
             ),
-        renderer: eframe::Renderer::Glow,
         ..Default::default()
     };
 
-    eframe::run_native(
+    wiz_ui::start::run(
         "SpaceWiz",
         native_options,
         Box::new(move |cc| {
