@@ -33,7 +33,7 @@ Open a terminal with `curl`.
 curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh
 ```
 
-You can review the installer source before running it. [PowerShell installer](install.ps1) · [Shell installer](install.sh)
+You can review the installer source before running it. [PowerShell installer](https://batchrouter.github.io/SpaceWiz/install.ps1) · [Shell installer](https://batchrouter.github.io/SpaceWiz/install.sh)
 
 <details>
 <summary>All platform downloads and installer options</summary>
@@ -240,7 +240,7 @@ Standard output includes apparent bytes, file and directory counts, skipped link
 
 ## Research and benchmarks
 
-SpaceWiz uses a Rust scanner with platform-specific directory walkers and shares desktop controls and mount handling with CoreWiz. The release audit used synthetic fixtures and isolated uninstall and filesystem tests to guide changes in the scanner, disk map, and review screens. [Development and verification](docs/research.md) · [CoreWiz](https://github.com/BatchRouter/CoreWiz)
+SpaceWiz uses a Rust scanner with platform-specific directory walkers and shares desktop controls with DesignWiz and mount handling with CoreWiz. The release audit used synthetic fixtures and isolated uninstall and filesystem tests to guide changes in the scanner, disk map, and review screens. [Development and verification](docs/research.md) · [CoreWiz](https://github.com/BatchRouter/CoreWiz)
 
 | Windows release-audit fixture | 0.3.2 | 0.3.3 |
 | --- | ---: | ---: |

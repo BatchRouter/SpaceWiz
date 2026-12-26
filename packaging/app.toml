@@ -5,7 +5,7 @@ id = "org.spacewiz.SpaceWiz"
 ewz-id = "com.batchrouter.spacewiz"
 publisher = "BatchRouter <hello@batchrouter.com>"
 publisher-url = "https://batchrouter.com"
-git-libraries = ["BatchRouter/CoreWiz"]
+git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
 commands = ["spacewiz-scan", "swz"]
 # StartWiz, Scoop, ShellWiz and the install scripts know the files by these names.
 archives = "spacewiz-{target}"
@@ -28,6 +28,11 @@ each-processor = [".dmg"]
 # Never change it: an update finds the installed copy by this id.
 id = "0DFE5C9D-E1B1-4E17-AE1C-80C6D190FEB1"
 shortcut-id = "org.spacewiz.SpaceWiz"
+
+[install]
+website = true
+macos = "dmg"
+optional = ["swz"] # Releases before the swz shortcut have only spacewiz-scan.
 
 [test]
 linux = ["cargo test --locked --no-default-features"]
