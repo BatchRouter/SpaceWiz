@@ -127,6 +127,8 @@ In a new terminal, run `swz 'C:\'` on Windows or `swz "$HOME"` on macOS and Linu
 
 The desktop app follows the palette selected in [ShellWiz](https://github.com/BatchRouter/ShellWiz) under **Personalization → Themes**. Changes apply while the app is open. Without a shared preference, or with **Use each app’s original colors** enabled, SpaceWiz uses its own palette.
 
+Open Settings with `Ctrl+,` or `Cmd+,`. `Ctrl+F` or `Cmd+F` there searches the settings, such as for `refresh`, `network` or `startup`. `swz --tui .` browses a folder in the terminal. [Terminal scanner](#terminal-scanner)
+
 | [Explorer](#explore-a-drive) | [Cleaner](#review-caches) | [Installed apps](#manage-installed-apps) |
 | --- | --- | --- |
 | Follow large folders and files in a live, nested disk map. | Preview old cache files and choose what to clear. | Compare app sizes and review how each app can be removed. |
@@ -147,6 +149,8 @@ The desktop app follows the palette selected in [ShellWiz](https://github.com/Ba
 After a scan completes, SpaceWiz keeps an eye on that location for filesystem changes, including while you use Cleaner or Installed apps. Explorer’s map and list update automatically and keep your current folder and selection when they still exist.
 
 The Explorer footer shows **Watching for changes** or **Periodic refresh**. Network locations and filesystems that cannot be watched refresh periodically. Press **F5** to rescan the open location. The map stays available while a refresh runs.
+
+To stop scans from updating on their own, turn off **Refresh scans automatically** under **Settings → Advanced**. **F5** still rescans.
 
 When you reopen SpaceWiz, it starts a fresh scan of the last location you chose. Clear **Remember last scan on startup** under **New scan** to stop automatic startup scans and forget the saved location.
 
@@ -207,6 +211,7 @@ Entries without a supported direct removal method are marked **Unavailable** and
 
 | Key | Action |
 | --- | --- |
+| `Ctrl+,` or `Cmd+,` | Open Settings |
 | `Ctrl+O` or `Cmd+O` | Choose a drive, folder, or path |
 | `Ctrl+K` or `Cmd+K` | Find a file or folder anywhere in the scan |
 | `Ctrl+F` or `Cmd+F` | Focus the current-folder filter |
@@ -219,24 +224,33 @@ Entries without a supported direct removal method are marked **Unavailable** and
 
 ### Terminal scanner
 
-`spacewiz-scan` and `swz` run the same scanner and print one `key=value` result per line. The `swz` shortcut ships with v0.4.1 and later.
+`swz` and `spacewiz-scan` accept the same arguments. A single path without disk-usage options prints the original `key=value` summary, including apparent bytes per pathname, item counts, scan timing, and skipped links and mounts. Use `--threads N` for 1–64 workers in this mode.
 
 ```sh
 swz "$HOME"
-swz --threads 1 /var
-swz --cross-filesystems /mnt
+swz -sh "$HOME"
+swz -h --max-depth=1 "$HOME"
+swz --json --max-depth=1 -- "$HOME"
+swz --tui "$HOME"
 ```
 
 ```powershell
-swz 'C:\'
-spacewiz-scan --threads 1 'C:\Users'
+swz 'C:\Users'
+swz -h --max-depth=1 'C:\Users'
+swz --tui 'C:\Users'
 ```
 
+`--du` selects per-path totals in 1 KiB blocks by default. Disk-usage options such as `-a`, `-s`, `-h`, and `--max-depth` also select this mode. `-h` uses powers of 1024, `--si` uses powers of 1000, and `-B` selects a fixed block size. `-a` includes files, `-s` gives one total per operand, and `-c` adds a grand total. Use `-0` for NUL-delimited paths, `--exclude=GLOB` to skip matching subtrees, and `-x` to stay on each operand’s filesystem. `-h` with nothing else shows help, as `--help` does. `--help` lists the options. Names shown in a terminal have control characters written as escapes.
+
+Usage reports count allocated space from the filesystem by default. Use `--apparent-size` for logical lengths or `-b` for logical lengths in bytes. Hard-linked entries count once unless you pass `--count-links`. Allocated bytes can include directory blocks and can differ from reclaimable space on filesystems with shared blocks or snapshots. The original summary continues to count apparent bytes per pathname.
+
+`--tui` displays sizes for the selected directory and its children. Use the arrow keys to select, Enter to open a directory, and Left or Backspace to go up. Press `s` to change the sort, `/` to filter names in the current directory, `?` for shortcuts, and `q` to quit. The TUI stays on the starting filesystem unless you pass `--cross-filesystems`.
+
+`--json` emits one object with `size_kind` (`allocated` or `apparent`), `entries` (`path`, `kind`, `depth`, and `bytes`), `errors`, and `error_count`. With `--total`, it also includes `total_bytes`. Entries retain their raw byte amounts across unit settings. JSON path strings use Unicode replacement characters for names that cannot be represented in Unicode. A scan with read errors still returns its partial report.
+
+Exit code `0` means the scan completed with zero reported errors, `1` means a usage or output error, and `2` means results may be incomplete. Individual read errors go to standard error in command-line reports. [CLI benchmark](docs/benchmarks/swz.md)
+
 **Where to find it.** The Windows setup, the DEB and RPM packages, and the shell installers put both commands on your `PATH`. On Windows, open a new terminal to pick up the installer’s `PATH` change. On macOS and Linux, the shell installer places them in `~/.local/bin`. The macOS disk images keep both in `SpaceWiz.app/Contents/MacOS/`. From a portable archive, run them from the extracted folder, for example `./swz` or `.\swz.exe`.
-
-Worker count is automatic by default. Use `--threads N` to choose 1–64 workers. On Linux and macOS, `--cross-filesystems` follows mounted filesystems within the starting path. Use one starting path per scan, and see `--help` for all options.
-
-Standard output includes apparent bytes, file and directory counts, skipped links and mounts, elapsed time, and time to first results when available. Individual read errors go to standard error. Exit code `0` means the scan completed with zero reported errors, `1` means a usage error, and `2` means results may be incomplete.
 
 ## Research and benchmarks
 
