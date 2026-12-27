@@ -6,7 +6,9 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 
-use crate::settings::{config_directory, local_file_options, replace_file, require_regular_file};
+use wiz_base::save::replace_with;
+
+use crate::settings::{config_directory, local_file_options, require_regular_file};
 
 const STATE_NAME: &str = "last-scan-v1.state";
 const LOCK_NAME: &str = "last-scan.lock";
@@ -337,7 +339,7 @@ fn write_state(path: &Path, state: &State) -> io::Result<()> {
             "path is too long",
         ));
     }
-    replace_file(path, |file| file.write_all(&bytes))
+    replace_with(path, |file| file.write_all(&bytes))
 }
 
 fn validate_path(path: &Path) -> io::Result<()> {
