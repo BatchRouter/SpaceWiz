@@ -70,30 +70,18 @@ p, h1, h2, h3, figure {
 
 h1, h2, h3 {
   line-height: 1.1;
-  font-weight: 650;
+  font-weight: 680;
+}
+
+h2 {
+  font-size: var(--wiz-h2, clamp(1.75rem, 3.25vw, 2.65rem));
+  letter-spacing: var(--wiz-h2-spacing, -.045em);
+  font-weight: 680;
 }
 
 .shell {
   width: calc(min(100%, var(--wiz-width, 76rem)) - 2 * var(--wiz-gutter, clamp(1.125rem, 3.8vw, 3.5rem)));
   margin-inline: auto;
-}
-
-.page-nav {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1.4rem;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-size: .875rem;
-}
-
-.page-nav a {
-  padding-block: .62rem;
-}
-
-.page-nav a:hover {
-  color: var(--text);
-  text-decoration-color: var(--mint);
 }
 
 .section-space {
@@ -115,16 +103,11 @@ h1, h2, h3 {
 }
 
 .hero h1 {
-  font-size: clamp(3rem, 5.7vw, 5.75rem);
+  font-size: var(--wiz-h1, clamp(2.4rem, 5.3vw, 4.5rem));
+  letter-spacing: var(--wiz-h1-spacing, -.055em);
   font-weight: 680;
-  letter-spacing: -.058em;
   line-height: 1.02;
   margin-bottom: 1.2rem;
-}
-
-.hero h1 span {
-  display: inline-block;
-  color: var(--mint);
 }
 
 .hero-description {
@@ -146,11 +129,9 @@ h1, h2, h3 {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 14px 25px;
-  border-radius: 7px;
+  padding-block: .6rem;
   text-decoration: none;
   font-size: .9375rem;
-  font-weight: 650;
   transition: background .18s ease, box-shadow .18s ease;
 }
 
@@ -459,8 +440,6 @@ h1, h2, h3 {
 }
 
 .section-intro h2, .tools-heading h2, .download-heading h2 {
-  font-size: clamp(2rem, 4vw, 3.55rem);
-  letter-spacing: -.045em;
   line-height: 1.12;
 }
 
@@ -796,58 +775,11 @@ code {
   overflow-wrap: anywhere;
 }
 
-.install-command {
-  margin: 14px 0 0;
+.download-card pre {
   padding: 12px 14px;
   border-radius: 6px;
   background: #102019;
   color: #dff7ea;
-  user-select: all;
-}
-
-.install-command code {
-  white-space: pre-wrap;
-}
-
-.download-options {
-  margin-top: 18px;
-}
-
-.download-button {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-block: 9px;
-  border-top: 1px solid #d5e4d9;
-  color: #1d5b3e;
-  font-weight: 600;
-  font-size: .9375rem;
-  text-decoration: none;
-}
-
-.download-button span {
-  font-size: .75rem;
-  color: #526859;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.download-button.download-primary {
-  margin-bottom: 4px;
-  padding: 9px 13px;
-  border: 0;
-  border-radius: 6px;
-  background: #1d5b3e;
-  color: #fff;
-}
-
-.download-primary span {
-  color: inherit;
-}
-
-.download-button:hover {
-  text-decoration: underline;
 }
 
 .download-section :focus-visible {
@@ -987,33 +919,7 @@ code {
 }
 
 .companion {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px 32px;
   padding-block: 36px clamp(2.625rem, 6vw, 5rem);
-}
-
-.companion h2 {
-  font-size: 1.55rem;
-  letter-spacing: -.027em;
-}
-
-.companion p {
-  margin-top: 6px;
-  color: var(--muted);
-}
-
-.companion a {
-  color: var(--mint);
-  font-weight: 600;
-}
-
-.companion-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
 }
 
 .section-intro h2:first-child, .tools-heading h2:first-child, .download-heading h2:first-child {
@@ -1080,9 +986,6 @@ code {
   .hero-copy {
     max-width: 620px;
   }
-  .hero h1 {
-    font-size: clamp(3rem, 9.5vw, 5rem);
-  }
   .hero-description {
     max-width: 470px;
   }
@@ -1142,9 +1045,6 @@ code {
   .hero-actions {
     gap: 24px;
     margin-top: 27px;
-  }
-  .button {
-    padding: 12px 20px;
   }
   .hero-visual::before {
     inset: -20px -1rem;
@@ -1265,7 +1165,6 @@ code {
     padding: 0;
   }
   .download-grid {
-    grid-template-columns: 1fr;
     gap: 13px;
   }
   .download-card {
@@ -1348,3 +1247,23 @@ code {
   text-decoration: underline;
   text-underline-offset: .18em;
 }
+
+/* Install section */
+.download-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.download-card pre, .panel pre { margin: .6rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.install-after { margin-top: 1rem; }
+.files-title { margin-top: 1.6rem; font-size: 1.15rem; }
+.file-list { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; margin: .7rem 0 0; padding: 0; list-style: none; font-size: .92rem; }
+.file-list a { display: inline-block; padding-block: .25rem; }
+.file-list a { color: #1d5b3e; font-weight: 600; }
+@media (max-width: 760px) { .download-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Goes well with */
+.goes-list { display: grid; gap: .7rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.goes-list a { font-weight: 680; color: var(--goes-accent); }
+.goes-list p { margin: .15rem 0 0; color: var(--goes-muted); }
+.companion { --goes-accent: var(--mint); --goes-muted: var(--muted); }
+
+/* Sizes every Wiz site shares */
+.button, .ewz-panel .ewz-download { min-height: var(--wiz-button-height, 2.75rem); border-radius: var(--wiz-button-radius, .45rem); font-weight: 680; padding-inline: .95rem; padding-block: .4rem; }
+.section-intro + .wiz-evidence { margin-top: 1.6rem; }
