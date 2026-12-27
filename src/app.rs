@@ -16,10 +16,8 @@ use crate::cleaner_ui::CleanerUi;
 use crate::icons::{self, Icon};
 use crate::network_locations::{NetworkLocations, same_location, validate_location};
 use crate::scan_resume::ScanResume;
-#[cfg(test)]
-use crate::scanner::ScanOptions;
 use crate::scanner::live::{ScanSnapshot, WatchHandle, WatchStatus};
-use crate::scanner::{ChildSizes, NodeKind, ScanHandle, ScanTree};
+use crate::scanner::{ChildSizes, NodeKind, ScanHandle, ScanOptions, ScanTree};
 use crate::treemap::{self, REMAINDER_ID};
 use crate::volumes::{self, Capacity, Volume};
 
@@ -30,6 +28,7 @@ use wiz_ui::{Button, Header, Product};
 
 pub(crate) const SUCCESS: Color32 = Color32::from_rgb(120, 231, 187);
 pub(crate) use wiz_ui::{CONTROL_HEIGHT, text_edit as control_text_edit};
+use wiz_ui::{Dialog, Notice, SearchField};
 
 #[derive(Clone)]
 struct Entry {
@@ -368,7 +367,6 @@ fn surviving_folder(tree: &ScanTree, mut id: usize) -> usize {
 struct NetworkLocationDraft {
     path: String,
     error: Option<String>,
-    focus_path: bool,
 }
 
 struct NetworkDriveCard {
@@ -411,6 +409,7 @@ pub struct SpaceWizApp {
     watch: Option<WatchHandle>,
     watch_status: Option<WatchStatus>,
     watch_revision: u64,
+    refresh_preference: settings_ui::RefreshPreference,
     scan_resume: ScanResume,
     resume_close_deadline: Option<Instant>,
     path_input: String,
@@ -435,7 +434,7 @@ pub struct SpaceWizApp {
     volumes: Vec<Volume>,
     volume_discovery: Option<Receiver<VolumeUpdate>>,
     network_locations: NetworkLocations,
-    network_locations_loading: Option<Receiver<NetworkLocations>>,
+    startup_settings_loading: Option<Receiver<(NetworkLocations, settings_ui::RefreshPreference)>>,
     network_drives: Vec<NetworkDriveCard>,
     network_draft: Option<NetworkLocationDraft>,
     network_notice: Option<String>,
@@ -461,15 +460,18 @@ impl SpaceWizApp {
         let (sender, receiver) = mpsc::channel();
         let repaint = ctx.clone();
         let worker = std::thread::Builder::new()
-            .name("spacewiz-network-settings".into())
+            .name("spacewiz-settings".into())
             .spawn(move || {
-                let _ = sender.send(NetworkLocations::load());
+                let _ = sender.send((
+                    NetworkLocations::load(),
+                    settings_ui::RefreshPreference::load(),
+                ));
                 repaint.request_repaint();
             });
         if worker.is_ok() {
-            app.network_locations_loading = Some(receiver);
+            app.startup_settings_loading = Some(receiver);
         } else {
-            app.network_notice = Some("Could not start loading saved network locations.".into());
+            app.network_notice = Some("Could not start loading saved settings.".into());
         }
         if let Some(path) = explicit_scan {
             app.begin_scan(path);
@@ -495,6 +497,7 @@ impl SpaceWizApp {
             watch: None,
             watch_status: None,
             watch_revision: 0,
+            refresh_preference: settings_ui::RefreshPreference::default(),
             scan_resume: ScanResume::default(),
             resume_close_deadline: None,
             path_input: String::new(),
@@ -519,7 +522,7 @@ impl SpaceWizApp {
             volumes: Vec::new(),
             volume_discovery: None,
             network_locations: NetworkLocations::default(),
-            network_locations_loading: None,
+            startup_settings_loading: None,
             network_drives: Vec::new(),
             network_draft: None,
             network_notice: None,
@@ -544,16 +547,20 @@ impl SpaceWizApp {
     }
 
     fn poll_startup_settings(&mut self) {
-        if let Some(receiver) = &self.network_locations_loading {
+        if let Some(receiver) = &self.startup_settings_loading {
             match receiver.try_recv() {
-                Ok(locations) => {
-                    self.network_locations_loading = None;
+                Ok((locations, refresh_preference)) => {
+                    self.startup_settings_loading = None;
                     self.network_locations = locations;
+                    self.refresh_preference = refresh_preference;
+                    if !self.refresh_preference.enabled() {
+                        self.stop_automatic_refresh();
+                    }
                     self.refresh_network_drives();
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
-                    self.network_locations_loading = None;
-                    self.network_notice = Some("Could not load saved network locations.".into());
+                    self.startup_settings_loading = None;
+                    self.network_notice = Some("Could not load saved settings.".into());
                 }
                 Err(mpsc::TryRecvError::Empty) => {}
             }
@@ -593,6 +600,15 @@ impl SpaceWizApp {
     }
 
     fn begin_scan(&mut self, path: PathBuf) {
+        if !self.refresh_preference.enabled() {
+            let options = ScanOptions {
+                stay_on_filesystem: true,
+                ..ScanOptions::default()
+            };
+            let scan = ScanHandle::start(path.clone(), options);
+            self.set_scan(path, scan);
+            return;
+        }
         let ctx = self.ctx.clone();
         let known_network = self.network_drives.iter().any(|card| {
             path.starts_with(&card.volume.path)
@@ -661,15 +677,12 @@ impl SpaceWizApp {
             ui.label(RichText::new("Network drives").strong());
             if ui
                 .add_enabled(
-                    self.network_locations_loading.is_none(),
+                    self.startup_settings_loading.is_none(),
                     egui::Button::new("Add network location"),
                 )
                 .clicked()
             {
-                self.network_draft = Some(NetworkLocationDraft {
-                    focus_path: true,
-                    ..Default::default()
-                });
+                self.network_draft = Some(Default::default());
             }
         });
         if self.network_drives.is_empty() {
@@ -699,12 +712,10 @@ impl SpaceWizApp {
                 self.refresh_network_drives();
             }
         }
-        if let Some(message) = self
-            .network_notice
-            .as_deref()
-            .or(self.network_locations.warning())
-        {
-            ui.colored_label(Color32::from_rgb(244, 186, 114), message);
+        if let Some(error) = &self.network_notice {
+            Notice::error(error).show(ui);
+        } else if let Some(warning) = self.network_locations.warning() {
+            Notice::warning(warning).show(ui);
         }
         if let Some(path) = selected {
             self.start_scan(path);
@@ -787,9 +798,13 @@ impl SpaceWizApp {
         });
     }
 
-    fn retire_scan(&mut self) {
+    fn stop_automatic_refresh(&mut self) {
         self.watch = None;
         self.watch_status = None;
+    }
+
+    fn retire_scan(&mut self) {
+        self.stop_automatic_refresh();
         self.watch_revision = 0;
         if let Some(scan) = self.scan.take() {
             scan.cancel();
@@ -1254,7 +1269,7 @@ impl SpaceWizApp {
                     self.scan_resume.set_enabled(remember);
                 }
                 if let Some(message) = self.scan_resume.notice() {
-                    ui.colored_label(Color32::from_rgb(244, 186, 114), message);
+                    Notice::warning(message).show(ui);
                 }
                 if !self.recent.is_empty() {
                     ui.add_space(14.0);
@@ -1297,58 +1312,42 @@ impl SpaceWizApp {
         let Some(draft) = &mut self.network_draft else {
             return;
         };
-        let modal = egui::Modal::new(egui::Id::new("add_network_location")).show(ctx, |ui| {
-            ui.set_width((ctx.content_rect().width() - 48.0).clamp(240.0, 460.0));
-            ui.heading("Add network location");
-            let (help, example) = if cfg!(target_os = "windows") {
-                (
-                    "Enter the UNC path of a share you can open in File Explorer.",
-                    r"\\NAS\Photos",
-                )
-            } else if cfg!(target_os = "macos") {
-                (
-                    "Connect to the share in Finder, then enter its mounted folder.",
-                    "/Volumes/Photos",
-                )
-            } else {
-                (
-                    "Mount the share in your desktop or operating system, then enter its folder.",
-                    "/mnt/nas/photos",
-                )
-            };
-            ui.label(help);
+        let (help, example) = if cfg!(target_os = "windows") {
+            (
+                "Enter the UNC path of a share you can open in File Explorer.",
+                r"\\NAS\Photos",
+            )
+        } else if cfg!(target_os = "macos") {
+            (
+                "Connect to the share in Finder, then enter its mounted folder.",
+                "/Volumes/Photos",
+            )
+        } else {
+            (
+                "Mount the share in your desktop or operating system, then enter its folder.",
+                "/mnt/nas/photos",
+            )
+        };
+        let dialog = Dialog::new("Add network location", help)
+            .yes("Save location")
+            .width(460.0)
+            .ready(!draft.path.trim().is_empty())
+            .error(draft.error.as_deref());
+        let mut edited = false;
+        let answer = dialog.show_with(ctx, |ui| {
             let field = ui.add(
                 control_text_edit(ui, &mut draft.path)
                     .desired_width(f32::INFINITY)
                     .hint_text(example),
             );
-            if draft.focus_path {
-                field.request_focus();
-                draft.focus_path = false;
-            }
-            if field.changed() {
-                draft.error = None;
-            }
-            if let Some(error) = &draft.error {
-                ui.colored_label(Color32::from_rgb(244, 186, 114), error);
-            }
-            let submitted =
-                field.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
-            let valid = !draft.path.trim().is_empty();
-            let mut save = valid && submitted;
-            let mut cancel = false;
-            ui.horizontal(|ui| {
-                save |= ui
-                    .add_enabled(valid, egui::Button::new("Save location"))
-                    .clicked();
-                cancel = ui.button("Cancel").clicked();
-            });
-            (save, cancel)
+            edited = field.changed();
         });
-        let (save, cancel) = modal.inner;
-        if cancel || modal.should_close() {
+        if edited {
+            draft.error = None;
+        }
+        if answer == Some(false) {
             self.network_draft = None;
-        } else if save {
+        } else if answer == Some(true) {
             let result = validate_location(&draft.path).and_then(|path| {
                 if self
                     .volumes
@@ -1757,27 +1756,20 @@ impl SpaceWizApp {
                 );
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let clear = !self.filter.is_empty()
-                    && icons::button(ui, Icon::Close, "Clear filter").clicked();
-                if clear {
-                    self.filter.clear();
-                    self.apply_filter();
-                }
-                let width = (ui.available_width() - 28.0).clamp(65.0, 265.0);
+                let width = ui.available_width().min(290.0);
+                let id = ui.make_persistent_id("folder_filter");
                 let response = ui.add(
-                    control_text_edit(ui, &mut self.filter)
-                        .id_salt("folder_filter")
-                        .hint_text("Filter this folder")
-                        .desired_width(width),
+                    SearchField::new(&mut self.filter, "Filter this folder")
+                        .id(id)
+                        .width(width),
                 );
-                if self.focus_filter || clear {
+                if self.focus_filter {
                     response.request_focus();
                     self.focus_filter = false;
                 }
                 if response.changed() {
                     self.apply_filter();
                 }
-                icons::ui(ui, Icon::Search, 16.0, palette.muted);
             });
         });
         ui.add_space(10.0);
@@ -3854,7 +3846,12 @@ mod volume_card_tests {
         } else {
             "/mnt/fixture-nas/photos"
         };
-        let output = draw(&mut app, vec![egui::Event::Text(path.to_owned())]);
+        // A new dialog takes a few frames to give its field the keyboard.
+        for _ in 0..3 {
+            draw(&mut app, Vec::new());
+        }
+        draw(&mut app, vec![egui::Event::Text(path.to_owned())]);
+        let output = draw(&mut app, Vec::new());
         let save = visible_label(&output, "Save location").unwrap();
         for pressed in [true, false] {
             draw(&mut app, pointer_click(save, pressed));
