@@ -5,9 +5,10 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{CONTROL_HEIGHT, control_text_edit, format_bytes};
+use crate::app::{CONTROL_HEIGHT, control_text_edit};
 use crate::icons::{self, Icon};
 use crate::installed::{self, ActionKind, InstalledApp, Inventory, Outcome, PendingStatus};
+use wiz_base::size::size;
 
 const AMBER: Color32 = Color32::from_rgb(246, 180, 95);
 const REMOVAL_CHECK_INTERVAL: Duration = Duration::from_secs(3);
@@ -895,7 +896,7 @@ impl InstalledAppsUi {
                 .fold(0_u64, u64::saturating_add);
             let unknown = apps.iter().filter(|app| app.size_bytes.is_none()).count();
             let mut size_summary =
-                format!("{count} selected {noun} · {} reported size", format_bytes(known_size));
+                format!("{count} selected {noun} · {} reported size", size(known_size));
             if unknown > 0 {
                 size_summary.push_str(&format!(" · {unknown} size unknown"));
             }
@@ -1164,7 +1165,7 @@ fn draw_app_row(
                 app.source,
                 app.scope,
                 app.size_bytes
-                    .map(format_bytes)
+                    .map(size)
                     .unwrap_or_else(|| "size unknown".to_owned())
             ),
         )
@@ -1246,7 +1247,7 @@ fn draw_app_row(
     }
     let size_text = app
         .size_bytes
-        .map(format_bytes)
+        .map(size)
         .unwrap_or_else(|| "Unknown".to_owned());
     let availability_below_size = columns.source.is_some() && columns.action.is_none();
     let label = fixed_label(
