@@ -5,10 +5,11 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{CONTROL_HEIGHT, control_text_edit};
+use crate::app::CONTROL_HEIGHT;
 use crate::icons::{self, Icon};
 use crate::installed::{self, ActionKind, InstalledApp, Inventory, Outcome, PendingStatus};
 use wiz_base::size::size;
+use wiz_ui::{Dialog, Dropdown, Empty, Notice, SearchField, card};
 
 const AMBER: Color32 = Color32::from_rgb(246, 180, 95);
 const REMOVAL_CHECK_INTERVAL: Duration = Duration::from_secs(3);
@@ -238,35 +239,23 @@ impl Default for InstalledAppsUi {
 
 fn filter_dropdown(
     ui: &mut egui::Ui,
-    id: &str,
+    name: &str,
     width: f32,
     all_label: &str,
     selected: &mut Option<String>,
     options: &[String],
 ) -> egui::Response {
-    let mut changed = false;
-    let mut response = egui::ComboBox::from_id_salt(id)
-        .width(width)
-        .truncate()
-        .selected_text(selected.as_deref().unwrap_or(all_label))
-        .show_ui(ui, |ui| {
-            changed |= ui.selectable_value(selected, None, all_label).changed();
-            for value in options {
-                if ui
-                    .selectable_label(selected.as_ref() == Some(value), value)
-                    .clicked()
-                    && selected.as_ref() != Some(value)
-                {
-                    *selected = Some(value.clone());
-                    changed = true;
-                }
-            }
-        })
-        .response;
-    if changed {
-        response.mark_changed();
-    }
-    response
+    // A choice that a refresh no longer lists still needs its entry.
+    let kept = selected.clone().filter(|value| !options.contains(value));
+    let entries: Vec<_> = std::iter::once((None, all_label))
+        .chain(
+            options
+                .iter()
+                .chain(&kept)
+                .map(|value| (Some(value.clone()), value.as_str())),
+        )
+        .collect();
+    ui.add(Dropdown::new(name, selected, &entries).width(width))
 }
 
 impl InstalledAppsUi {
@@ -297,7 +286,7 @@ impl InstalledAppsUi {
         ui.add_space(14.0);
 
         if let Some(error) = &self.error {
-            ui.colored_label(AMBER, error);
+            Notice::error(error).show(ui);
         }
         if self
             .job
@@ -707,44 +696,17 @@ impl InstalledAppsUi {
     }
 
     fn search_control(&mut self, ui: &mut egui::Ui, id: egui::Id, width: f32) -> bool {
-        let palette = wiz_ui::palette(ui.ctx());
-        ui.allocate_ui_with_layout(
-            Vec2::new(width, CONTROL_HEIGHT),
-            egui::Layout::left_to_right(egui::Align::Center),
-            |ui| {
-                ui.set_width(width);
-                icons::ui(ui, Icon::Search, 18.0, palette.muted);
-                let has_query = !self.query.is_empty();
-                let clear_width = if has_query {
-                    CONTROL_HEIGHT + ui.spacing().item_spacing.x
-                } else {
-                    0.0
-                };
-                let edit = ui.add(
-                    control_text_edit(ui, &mut self.query)
-                        .id(id)
-                        .hint_text("Search apps or publishers")
-                        .desired_width(ui.available_width() - clear_width),
-                );
-                let clear = has_query.then(|| icons::button(ui, Icon::Close, "Clear search"));
-                let cleared = clear.as_ref().is_some_and(egui::Response::clicked);
-                if cleared {
-                    self.query.clear();
-                    edit.request_focus();
-                }
-                #[cfg(test)]
-                ui.ctx().data_mut(|data| {
-                    data.insert_temp(egui::Id::new("installed_search_control"), edit.rect);
-                    data.insert_temp(egui::Id::new("installed_search_id"), edit.id);
-                    data.insert_temp(
-                        egui::Id::new("installed_search_clear"),
-                        clear.map(|clear| clear.rect),
-                    );
-                });
-                edit.changed() || cleared
-            },
-        )
-        .inner
+        let edit = ui.add(
+            SearchField::new(&mut self.query, "Search apps or publishers")
+                .id(id)
+                .width(width),
+        );
+        #[cfg(test)]
+        ui.ctx().data_mut(|data| {
+            data.insert_temp(egui::Id::new("installed_search_control"), edit.rect);
+            data.insert_temp(egui::Id::new("installed_search_id"), id);
+        });
+        edit.changed()
     }
 
     fn filter_controls(&mut self, ui: &mut egui::Ui) -> bool {
@@ -761,7 +723,7 @@ impl InstalledAppsUi {
                         match column {
                             0 => filter_dropdown(
                                 ui,
-                                "apps_source",
+                                "Type",
                                 column_width,
                                 "All types",
                                 &mut self.source,
@@ -769,7 +731,7 @@ impl InstalledAppsUi {
                             ),
                             1 => filter_dropdown(
                                 ui,
-                                "apps_scope",
+                                "Scope",
                                 column_width,
                                 "All scopes",
                                 &mut self.scope,
@@ -778,23 +740,11 @@ impl InstalledAppsUi {
                             _ => {
                                 const SORT_OPTIONS: [(bool, &str); 2] =
                                     [(false, "Name A–Z"), (true, "Largest first")];
-                                let selected_text = SORT_OPTIONS[usize::from(self.largest_first)].1;
-                                egui::ComboBox::from_id_salt("apps_sort")
-                                    .width(column_width)
-                                    .truncate()
-                                    .selected_text(selected_text)
-                                    .show_ui(ui, |ui| {
-                                        for (largest_first, label) in SORT_OPTIONS {
-                                            changed |= ui
-                                                .selectable_value(
-                                                    &mut self.largest_first,
-                                                    largest_first,
-                                                    label,
-                                                )
-                                                .changed();
-                                        }
-                                    })
-                                    .response
+                                let largest = &mut self.largest_first;
+                                ui.add(
+                                    Dropdown::new("Sort", largest, &SORT_OPTIONS)
+                                        .width(column_width),
+                                )
                             }
                         }
                     },
@@ -818,15 +768,15 @@ impl InstalledAppsUi {
             return;
         };
         if self.visible.is_empty() {
-            ui.add_space(24.0);
-            ui.label(
-                RichText::new(if inventory.apps.is_empty() {
-                    "No installed apps were reported by this system."
-                } else {
-                    "No apps match these filters."
-                })
-                .color(palette.muted),
-            );
+            let (icon, title) = if inventory.apps.is_empty() {
+                (
+                    Icon::Application,
+                    "No installed apps were reported by this system.",
+                )
+            } else {
+                (Icon::Search, "No apps match these filters.")
+            };
+            Empty::new(icon, title, "").show(ui);
             return;
         }
         let table_width = (ui.available_width() - ui.spacing().scroll.allocated_width()).max(0.0);
@@ -885,11 +835,16 @@ impl InstalledAppsUi {
         let Some(apps) = &self.review else {
             return;
         };
-        let modal = egui::Modal::new(egui::Id::new("review_app_uninstalls")).show(ctx, |ui| {
-            ui.set_width((ctx.content_rect().width() - 64.0).clamp(240.0, 620.0));
-            ui.heading("Review uninstall");
-            let count = apps.len();
-            let noun = if count == 1 { "app" } else { "apps" };
+        let count = apps.len();
+        let noun = if count == 1 { "app" } else { "apps" };
+        let yes = format!("Uninstall {count} {noun}");
+        let dialog = Dialog::new("Review uninstall", "")
+            .yes(&yes)
+            .no("Back to selection")
+            .icon(Icon::Trash)
+            .width(620.0)
+            .danger();
+        let answer = dialog.show_with(ctx, |ui| {
             let known_size = apps
                 .iter()
                 .filter_map(|app| app.size_bytes)
@@ -922,22 +877,11 @@ impl InstalledAppsUi {
                             });
                     }
                 });
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                let start = ui
-                    .add(egui::Button::new(RichText::new(format!("Uninstall {count} {noun}")).strong())
-                        .fill(AMBER.gamma_multiply(0.20)))
-                    .clicked();
-                let cancel = ui.button("Back to selection").clicked();
-                (start, cancel)
-            })
-            .inner
         });
-        let (start, cancel) = modal.inner;
-        if cancel || modal.should_close() {
-            self.review = None;
-        } else if start {
-            self.start_reviewed(ctx);
+        match answer {
+            Some(true) => self.start_reviewed(ctx),
+            Some(false) => self.review = None,
+            None => {}
         }
     }
 
@@ -951,141 +895,129 @@ impl InstalledAppsUi {
         let mut advance = false;
         let mut check = false;
         let mut refresh = false;
-        egui::Frame::new()
-            .fill(palette.surface)
-            .corner_radius(10)
-            .inner_margin(16)
-            .show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                let title = match guide.stage {
-                    GuideStage::Paused => "Uninstall paused",
-                    GuideStage::WaitingAfterStop => "Queue stopped after the current app",
-                    GuideStage::Ended => "Uninstall session results",
-                    GuideStage::Running | GuideStage::Stopping => "Guided uninstall",
-                };
-                ui.label(wiz_ui::fonts::heading(ui.ctx(), title).size(20.0));
-                let removed = guide
-                    .results
-                    .iter()
-                    .filter(|result| result.kind == ResultKind::Removed)
-                    .count();
-                ui.weak(format!(
-                    "{} of {} attempted · {removed} removals confirmed",
-                    guide.results.len(),
-                    guide.apps.len()
-                ));
+        let title = match guide.stage {
+            GuideStage::Paused => "Uninstall paused",
+            GuideStage::WaitingAfterStop => "Queue stopped after the current app",
+            GuideStage::Ended => "Uninstall session results",
+            GuideStage::Running | GuideStage::Stopping => "Guided uninstall",
+        };
+        card(ui, Some(title), |ui| {
+            let removed = guide
+                .results
+                .iter()
+                .filter(|result| result.kind == ResultKind::Removed)
+                .count();
+            ui.weak(format!(
+                "{} of {} attempted · {removed} removals confirmed",
+                guide.results.len(),
+                guide.apps.len()
+            ));
 
-                match guide.stage {
-                    GuideStage::Running | GuideStage::Stopping => {
-                        if let Some(app) = guide.apps.get(guide.next) {
-                            ui.horizontal_wrapped(|ui| {
-                                ui.spinner();
-                                let action = if kind == Some(JobKind::Uninstall) {
-                                    "Uninstalling"
-                                } else {
-                                    "Next"
-                                };
-                                ui.label(format!("{action} · {}", app.name));
-                            });
-                        }
-                        if guide.stage == GuideStage::Stopping {
-                            ui.colored_label(
-                                AMBER,
-                                "Stopping when the current uninstaller returns.",
-                            );
-                        } else {
-                            ui.weak("Follow any prompts from the uninstaller.");
-                            let label = if kind == Some(JobKind::Uninstall) {
-                                "Stop after this app"
+            match guide.stage {
+                GuideStage::Running | GuideStage::Stopping => {
+                    if let Some(app) = guide.apps.get(guide.next) {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.spinner();
+                            let action = if kind == Some(JobKind::Uninstall) {
+                                "Uninstalling"
                             } else {
-                                "Stop queue"
+                                "Next"
                             };
-                            stop = ui.button(label).clicked();
+                            ui.label(format!("{action} · {}", app.name));
+                        });
+                    }
+                    if guide.stage == GuideStage::Stopping {
+                        Notice::info("Stopping when the current uninstaller returns.").show(ui);
+                    } else {
+                        ui.weak("Follow any prompts from the uninstaller.");
+                        let label = if kind == Some(JobKind::Uninstall) {
+                            "Stop after this app"
+                        } else {
+                            "Stop queue"
+                        };
+                        stop = ui.button(label).clicked();
+                    }
+                }
+                GuideStage::Paused | GuideStage::WaitingAfterStop => {
+                    let has_next =
+                        guide.stage == GuideStage::Paused && guide.next < guide.apps.len();
+                    if guide.external_pending() {
+                        Notice::warning(
+                            "Removal is unconfirmed. Finish or close any open uninstaller.",
+                        )
+                        .show(ui);
+                        if has_next {
+                            wiz_ui::checkbox(
+                                ui,
+                                &mut guide.external_closed,
+                                "I’ve finished or closed the uninstaller",
+                            );
                         }
                     }
-                    GuideStage::Paused | GuideStage::WaitingAfterStop => {
-                        let has_next =
-                            guide.stage == GuideStage::Paused && guide.next < guide.apps.len();
-                        if guide.external_pending() {
-                            ui.colored_label(
-                                AMBER,
-                                "Removal is unconfirmed. Finish or close any open uninstaller.",
-                            );
-                            if has_next {
-                                wiz_ui::checkbox(
-                                    ui,
-                                    &mut guide.external_closed,
-                                    "I’ve finished or closed the uninstaller",
-                                );
-                            }
+                    if has_next {
+                        ui.weak(format!("Next · {}", guide.apps[guide.next].name));
+                    }
+                    if let Some((message, delay)) = &guide.check_error {
+                        Notice::error(&format!("Could not check removal. {message}")).show(ui);
+                        if kind.is_none() {
+                            ui.weak(format!(
+                                "Retrying automatically in {} seconds or less.",
+                                delay.as_secs()
+                            ));
+                        }
+                    }
+                    let launched = guide
+                        .results
+                        .last()
+                        .is_some_and(|last| last.kind == ResultKind::Launched);
+                    ui.horizontal_wrapped(|ui| {
+                        if kind == Some(JobKind::CheckRemoval) {
+                            ui.spinner();
+                            ui.weak("Checking removal…");
+                        } else if launched {
+                            check = ui.button("Check removal").clicked();
                         }
                         if has_next {
-                            ui.weak(format!("Next · {}", guide.apps[guide.next].name));
+                            advance = ui
+                                .add_enabled(
+                                    kind.is_none() && guide.can_continue(),
+                                    egui::Button::new("Continue"),
+                                )
+                                .clicked();
                         }
-                        if let Some((message, delay)) = &guide.check_error {
-                            ui.colored_label(AMBER, format!("Could not check removal. {message}"));
-                            if kind.is_none() {
-                                ui.weak(format!(
-                                    "Retrying automatically in {} seconds or less.",
-                                    delay.as_secs()
-                                ));
-                            }
-                        }
-                        let launched = guide
-                            .results
-                            .last()
-                            .is_some_and(|last| last.kind == ResultKind::Launched);
-                        ui.horizontal_wrapped(|ui| {
-                            if kind == Some(JobKind::CheckRemoval) {
-                                ui.spinner();
-                                ui.weak("Checking removal…");
-                            } else if launched {
-                                check = ui.button("Check removal").clicked();
-                            }
-                            if has_next {
-                                advance = ui
-                                    .add_enabled(
-                                        kind.is_none() && guide.can_continue(),
-                                        egui::Button::new("Continue"),
-                                    )
-                                    .clicked();
-                            }
-                            stop = ui.button("End session").clicked();
-                        });
-                    }
-                    GuideStage::Ended => {
-                        refresh = ui
-                            .add_enabled(
-                                kind.is_none(),
-                                egui::Button::new("Refresh installed apps"),
-                            )
-                            .clicked();
-                    }
+                        stop = ui.button("End session").clicked();
+                    });
                 }
+                GuideStage::Ended => {
+                    refresh = ui
+                        .add_enabled(kind.is_none(), egui::Button::new("Refresh installed apps"))
+                        .clicked();
+                }
+            }
 
-                if !guide.results.is_empty() {
-                    let max_height = (ui.ctx().content_rect().height() * 0.22).clamp(90.0, 180.0);
-                    egui::ScrollArea::vertical()
-                        .id_salt("app_results")
-                        .max_height(max_height)
-                        .stick_to_bottom(true)
-                        .show(ui, |ui| {
-                            for result in &guide.results {
-                                ui.add_space(6.0);
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.strong(&result.app.name);
-                                    let color = if result.kind == ResultKind::Removed {
-                                        palette.accent
-                                    } else {
-                                        AMBER
-                                    };
-                                    ui.colored_label(color, result_label(result.kind));
-                                });
-                                ui.weak(&result.message);
-                            }
-                        });
-                }
-            });
+            if !guide.results.is_empty() {
+                let max_height = (ui.ctx().content_rect().height() * 0.22).clamp(90.0, 180.0);
+                egui::ScrollArea::vertical()
+                    .id_salt("app_results")
+                    .max_height(max_height)
+                    .stick_to_bottom(true)
+                    .show(ui, |ui| {
+                        for result in &guide.results {
+                            ui.add_space(6.0);
+                            ui.horizontal_wrapped(|ui| {
+                                ui.strong(&result.app.name);
+                                let color = if result.kind == ResultKind::Removed {
+                                    palette.accent
+                                } else {
+                                    AMBER
+                                };
+                                ui.colored_label(color, result_label(result.kind));
+                            });
+                            ui.weak(&result.message);
+                        }
+                    });
+            }
+        });
         ui.add_space(14.0);
         if stop {
             self.stop_uninstall(ui.ctx());
@@ -2123,50 +2055,44 @@ mod tests {
         assert_eq!(page.visible.len(), 1);
         for width in [1240.0, 790.0] {
             draw(&mut page, width, Vec::new());
-            let (search, clear, dropdowns) = ctx.data_mut(|data| {
+            let (search, dropdowns) = ctx.data_mut(|data| {
                 let search = data
                     .get_temp::<egui::Rect>(egui::Id::new("installed_search_control"))
-                    .unwrap();
-                let clear = data
-                    .get_temp::<Option<egui::Rect>>(egui::Id::new("installed_search_clear"))
-                    .unwrap()
                     .unwrap();
                 let dropdowns: [egui::Rect; 3] = std::array::from_fn(|column| {
                     data.get_temp(egui::Id::new(("installed_filter_slot", column as i32)))
                         .unwrap()
                 });
-                (search, clear, dropdowns)
+                (search, dropdowns)
             });
             let [source, scope, sort] = dropdowns;
-            for control in [search, clear, source, scope, sort] {
+            for control in [search, source, scope, sort] {
                 assert!(
                     (control.height() - CONTROL_HEIGHT).abs() <= 0.5,
                     "{control:?}"
                 );
                 assert!(control.right() <= width - 20.0);
             }
-            assert!((search.center().y - clear.center().y).abs() <= 0.5);
-            assert!(search.right() < clear.left());
             assert!(source.right() < scope.left() && scope.right() < sort.left());
             assert!((source.center().y - scope.center().y).abs() <= 0.5);
             assert!((source.center().y - sort.center().y).abs() <= 0.5);
             if width > 820.0 {
                 assert!((search.center().y - source.center().y).abs() <= 0.5);
-                assert!(clear.right() < source.left());
+                assert!(search.right() < source.left());
             } else {
                 assert!(search.bottom() < source.top());
             }
         }
-        let (clear, search_id) = ctx.data_mut(|data| {
+        let (search, search_id) = ctx.data_mut(|data| {
             (
-                data.get_temp::<Option<egui::Rect>>(egui::Id::new("installed_search_clear"))
-                    .unwrap()
+                data.get_temp::<egui::Rect>(egui::Id::new("installed_search_control"))
                     .unwrap(),
                 data.get_temp::<egui::Id>(egui::Id::new("installed_search_id"))
                     .unwrap(),
             )
         });
-        let pos = clear.right_bottom() - Vec2::splat(3.0);
+        // The shared field has its clear button at its right end.
+        let pos = search.right_center() - Vec2::new(CONTROL_HEIGHT * 0.5, 0.0);
         for pressed in [true, false] {
             draw(
                 &mut page,
