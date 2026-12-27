@@ -3,30 +3,17 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use spacewiz::scanner::{ScanHandle, ScanOptions};
+use wiz_base::terminal::escape;
 
 const USAGE: &str = "Usage: spacewiz-scan [--threads N] [--cross-filesystems] [--] PATH\n       swz [--threads N] [--cross-filesystems] [--] PATH\n\
 Reports apparent size, item counts, and elapsed time.\n\
 Use --cross-filesystems to include mounted filesystems within the path on Unix.";
 
-fn terminal_text(value: &str) -> String {
-    let mut text = String::new();
-    for ch in value.chars() {
-        if ch.is_control()
-            || matches!(ch, '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{2028}' | '\u{2029}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
-        {
-            text.extend(ch.escape_default());
-        } else {
-            text.push(ch);
-        }
-    }
-    text
-}
-
 fn main() -> ExitCode {
     match run() {
         Ok(code) => code,
         Err(message) => {
-            eprintln!("{}\n\n{USAGE}", terminal_text(&message));
+            eprintln!("{}\n\n{USAGE}", escape(&message, &[]));
             ExitCode::FAILURE
         }
     }
@@ -84,7 +71,7 @@ fn run() -> Result<ExitCode, String> {
     let scan = ScanHandle::start(path.clone(), options);
     scan.wait();
     let progress = scan.progress();
-    println!("path={}", terminal_text(&path.to_string_lossy()));
+    println!("path={}", escape(&path.to_string_lossy(), &[]));
     println!("apparent_bytes={}", progress.bytes);
     println!("files={}", progress.files);
     println!("directories={}", progress.directories);
@@ -100,8 +87,8 @@ fn run() -> Result<ExitCode, String> {
         for error in &tree.errors {
             eprintln!(
                 "{} – {}",
-                terminal_text(&error.path.to_string_lossy()),
-                terminal_text(&error.message)
+                escape(&error.path.to_string_lossy(), &[]),
+                escape(&error.message, &[])
             );
         }
     }
@@ -117,9 +104,9 @@ mod tests {
     use super::*;
     #[test]
     fn native_paths_stay_readable_and_diagnostics_stay_on_one_line() {
-        assert_eq!(terminal_text(r"C:\Data\café"), r"C:\Data\café");
+        assert_eq!(escape(r"C:\Data\café", &[]), r"C:\Data\café");
         assert_eq!(
-            terminal_text("fixture\nline\r\t\u{1b}"),
+            escape("fixture\nline\r\t\u{1b}", &[]),
             r"fixture\nline\r\t\u{1b}"
         );
     }
