@@ -7,11 +7,12 @@ use std::time::{Duration, SystemTime};
 
 use eframe::egui::{self, Color32, RichText, Vec2};
 
-use crate::app::{CONTROL_HEIGHT, control_text_edit};
+use crate::app::CONTROL_HEIGHT;
 use crate::cache_catalog::TargetKind;
 use crate::cleaner::{self, CleanupPreview, CleanupReport, CleanupTarget};
 use crate::icons::{self, Icon};
 use wiz_base::size::size;
+use wiz_ui::{Dialog, Empty, Notice, SearchField, card};
 
 const AMBER: Color32 = Color32::from_rgb(246, 180, 95);
 const ROW_HEIGHT: f32 = 40.0;
@@ -157,13 +158,12 @@ impl CleanerUi {
 
                 if let Some(error) = &self.error {
                     ui.add_space(10.0);
-                    ui.colored_label(AMBER, error);
+                    Notice::error(error).show(ui);
                 }
                 if let Some(report) = &self.report {
                     let mut reveal_path = None;
                     ui.add_space(14.0);
-                    egui::Frame::new().fill(palette.surface).corner_radius(10).inner_margin(16).show(ui, |ui| {
-                        ui.label(wiz_ui::fonts::heading(ui.ctx(), if report.cancelled || !report.retained_files.is_empty() { "Cleanup stopped" } else { "Cleanup finished" }).size(20.0));
+                    card(ui, Some(if report.cancelled || !report.retained_files.is_empty() { "Cleanup stopped" } else { "Cleanup finished" }), |ui| {
                         ui.horizontal_wrapped(|ui| {
                             ui.label(RichText::new(format!("{} of logical data removed", size(report.freed_bytes))).color(crate::app::SUCCESS).strong());
                             ui.label(format!("{} files deleted", report.deleted_files));
@@ -172,7 +172,7 @@ impl CleanerUi {
                         ui.label(RichText::new("Preview again to see what remains. Changed or unsafe files are skipped.").color(palette.muted));
                         if !report.retained_files.is_empty() {
                             ui.add_space(8.0);
-                            ui.label(RichText::new("A changed file was preserved for recovery. Cleanup stopped.").color(AMBER).strong());
+                            Notice::warning("A changed file was preserved for recovery. Cleanup stopped.").show(ui);
                             for path in &report.retained_files {
                                 ui.horizontal_wrapped(|ui| {
                                     ui.label(RichText::new(path.to_string_lossy()).small());
@@ -217,13 +217,16 @@ impl CleanerUi {
         }
         let targets = self.targets.as_deref().unwrap_or_default();
         if targets.is_empty() {
-            ui.label(
-                RichText::new(
-                    "No supported temporary or cache locations were found for this account.",
-                )
-                .color(palette.muted),
+            let empty = Empty::new(
+                Icon::Folder,
+                "No supported locations",
+                "No temporary or cache locations were found for this account.",
             );
-            if ui.button("Refresh locations").clicked() {
+            if empty
+                .button("Refresh locations")
+                .show(ui)
+                .is_some_and(|b| b.clicked())
+            {
                 self.discover(ui.ctx());
             }
             return;
@@ -232,10 +235,8 @@ impl CleanerUi {
         let mut preview_clicked = false;
         let mut refresh_clicked = false;
         if targets.iter().any(|target| target.discovery_limited) {
-            ui.colored_label(
-                AMBER,
-                "Location discovery reached its limit. The source list is incomplete.",
-            );
+            Notice::warning("Location discovery reached its limit. The source list is incomplete.")
+                .show(ui);
         }
         egui::Frame::new().fill(palette.panel).corner_radius(12).inner_margin(16).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -606,7 +607,7 @@ impl Review {
             });
         });
         if let Some(error) = error {
-            ui.colored_label(AMBER, error);
+            Notice::error(error).show(ui);
         }
 
         let full = ui.available_rect_before_wrap();
@@ -663,8 +664,8 @@ impl Review {
             .clicked();
         let mut new_active = if choose_all { None } else { self.active_group };
         if self.groups.len() >= 8 {
-            let search = control_text_edit(ui, &mut self.source_filter).hint_text("Find a source");
-            if ui.add(search.desired_width(f32::INFINITY)).changed() {
+            let search = SearchField::new(&mut self.source_filter, "Find a source");
+            if ui.add(search).changed() {
                 let filter = self.source_filter.to_lowercase();
                 self.visible_groups = self
                     .source_search
@@ -855,9 +856,9 @@ impl Review {
                         .color(palette.muted),
                 );
                 let width = ui.available_width().clamp(0.0, 380.0);
-                let search = control_text_edit(ui, &mut self.filter)
-                    .desired_width(width)
-                    .hint_text("Filter by filename, path or source");
+                let search =
+                    SearchField::new(&mut self.filter, "Filter by filename, path or source")
+                        .width(width);
                 filter_changed = ui.add(search).changed();
             });
         });
@@ -1052,13 +1053,13 @@ impl Review {
             .default_width(500.0)
             .show(ctx, |ui| {
                 if self.preview.cancelled {
-                    ui.colored_label(AMBER, "The scan was cancelled. The preview is partial.");
+                    Notice::warning("The scan was cancelled. The preview is partial.").show(ui);
                 }
                 if self.preview.truncated {
-                    ui.colored_label(
-                        AMBER,
+                    Notice::warning(
                         "The preview reached its limit. You can select the files listed.",
-                    );
+                    )
+                    .show(ui);
                 }
                 if !self.preview.incomplete_targets.is_empty() {
                     ui.label(format!(
@@ -1086,16 +1087,20 @@ impl Review {
         let palette = wiz_ui::palette(ctx);
         let confirmation = self.confirmation.as_ref()?;
         let count = confirmation.indices.len();
-        let mut delete = false;
-        let mut cancel = false;
-        let modal = egui::Modal::new(egui::Id::new("confirm_cleanup")).show(ctx, |ui| {
-            ui.set_width((ctx.content_rect().width() - 64.0).clamp(280.0, 580.0));
-            ui.label(wiz_ui::fonts::heading(ui.ctx(), "Permanently delete selected files?").size(23.0));
+        let yes = format!("Delete {count} files permanently");
+        let dialog = Dialog::new("Permanently delete selected files?", "")
+            .yes(&yes)
+            .no("Keep files")
+            .icon(Icon::Trash)
+            .width(580.0)
+            .ready(count > 0)
+            .danger();
+        let answer = dialog.show_with(ctx, |ui| {
             ui.label(RichText::new(format!("{count} files · {} of logical file data", review_bytes(self.selection.bytes))).color(AMBER));
             ui.label("These files will be removed directly. They will bypass the Recycle Bin and Trash. The cleaner rechecks each file and skips files that changed or became unsafe.");
             if !confirmation.kinds.is_empty() {
                 ui.add_space(6.0);
-                ui.label(RichText::new("Close the affected applications before deleting their caches.").color(AMBER));
+                Notice::warning("Close the affected applications before deleting their caches.").show(ui);
                 egui::ScrollArea::vertical().id_salt("cleanup_effects").max_height(90.0).show(ui, |ui| {
                     for &kind in &confirmation.kinds { ui.label(RichText::new(kind_help(kind)).small().color(palette.muted)); }
                 });
@@ -1110,23 +1115,18 @@ impl Review {
                             .on_hover_text(entry.path.to_string_lossy());
                     }
                 });
-            ui.add_space(12.0);
-            ui.horizontal_wrapped(|ui| {
-                cancel = ui.add(control_button("Keep files")).clicked();
-                delete = ui.add_enabled(count > 0, control_button(RichText::new(format!("Delete {count} files permanently"))
-                    .color(Color32::from_rgb(45, 28, 9)).strong()).fill(AMBER)).clicked();
-            });
         });
-        if delete {
-            return self
+        match answer {
+            Some(true) => self
                 .confirmation
                 .take()
-                .map(|confirmation| confirmation.indices);
+                .map(|confirmation| confirmation.indices),
+            Some(false) => {
+                self.confirmation = None;
+                None
+            }
+            None => None,
         }
-        if cancel || modal.should_close() {
-            self.confirmation = None;
-        }
-        None
     }
 }
 

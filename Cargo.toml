@@ -52,8 +52,8 @@ path = "src/bin/swz.rs"
 
 [dependencies]
 notify = { version = "9.0.0", optional = true }
-wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "fdb2364461c7f79d5dd0aa082fb822e2e9635111", optional = true }
-wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "6bf59ae36a09668cc73aa186696d4e046837bdf6", features = ["window"], optional = true }
+wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "11f8056e75755732e04341b75e6b49dd59f92f39", optional = true }
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b00504cd3deda33c8efdb2a5f45af72f492a37a1", features = ["window"], optional = true }
 eframe = { version = "0.34.3", optional = true, default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
 rfd = { version = "0.17.2", optional = true }
 
@@ -109,4 +109,4 @@ strip = "debuginfo"
 
 # Keeps the scale of the screen on Linux. See third-party/README.md in DesignWiz.
 [patch.crates-io]
-winit = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "6bf59ae36a09668cc73aa186696d4e046837bdf6" }
+winit = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b00504cd3deda33c8efdb2a5f45af72f492a37a1" }

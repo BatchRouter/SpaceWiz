@@ -1,8 +1,8 @@
 //! The Settings window, in the shared Wiz settings layout.
 
 use eframe::egui::{self, RichText};
-use wiz_ui::settings::{SettingsPage, SettingsState, settings_card, settings_view};
-use wiz_ui::{Button, Icon, Product, fonts, text_edit, theme};
+use wiz_ui::settings::{SettingsPage, SettingsState, palette_card, settings_card, settings_view};
+use wiz_ui::{Button, Icon, Notice, Product, text_edit};
 
 use super::SpaceWizApp;
 
@@ -48,7 +48,6 @@ pub(crate) struct SettingsWindow {
 struct Fields {
     network_input: String,
     network_error: Option<String>,
-    appearance_error: Option<String>,
 }
 
 impl SpaceWizApp {
@@ -56,43 +55,16 @@ impl SpaceWizApp {
         let Some(mut window) = self.settings.take() else {
             return;
         };
-        let screen = ctx.content_rect();
-        let palette = wiz_ui::palette(ctx);
-        let size = egui::vec2(
-            (screen.width() - 56.0).clamp(420.0, 820.0),
-            (screen.height() - 56.0).clamp(300.0, 560.0),
-        );
-        let mut close = false;
-        let response = egui::Modal::new(egui::Id::new("spacewiz_settings"))
-            .frame(egui::Frame::popup(&ctx.global_style()).inner_margin(egui::Margin::same(18)))
+        let close = wiz_ui::settings::SettingsWindow::new()
+            .size(820.0, 560.0)
+            .footer("Changes apply right away.")
             .show(ctx, |ui| {
-                ui.set_width(size.x);
-                ui.set_height(size.y);
-                ui.horizontal(|ui| {
-                    ui.label(fonts::heading(ui.ctx(), "Settings").size(22.0));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        close |= ui.add(Button::quiet(Icon::Close, "Close")).clicked();
-                    });
+                let fields = &mut window.fields;
+                settings_view(ui, &mut window.nav, &PAGES, |ui, page| {
+                    self.settings_page(ui, fields, page);
                 });
-                ui.add_space(6.0);
-                let body = egui::vec2(
-                    ui.available_width(),
-                    (ui.available_height() - 34.0).max(160.0),
-                );
-                ui.allocate_ui_with_layout(body, egui::Layout::top_down(egui::Align::Min), |ui| {
-                    let fields = &mut window.fields;
-                    settings_view(ui, &mut window.nav, &PAGES, |ui, page| {
-                        self.settings_page(ui, fields, page);
-                    });
-                });
-                ui.separator();
-                ui.label(
-                    RichText::new("Changes apply right away.")
-                        .small()
-                        .color(palette.muted),
-                );
             });
-        if !close && !response.should_close() {
+        if !close {
             self.settings = Some(window);
         }
     }
@@ -117,7 +89,7 @@ impl SpaceWizApp {
                             self.scan_resume.set_enabled(remember);
                         }
                         if let Some(message) = self.scan_resume.notice() {
-                            ui.colored_label(AMBER, message);
+                            Notice::warning(message).show(ui);
                         }
                     },
                 );
@@ -194,53 +166,7 @@ impl SpaceWizApp {
                 );
             }
             "appearance" => {
-                settings_card(
-                    ui,
-                    "Shared palette",
-                    Some(
-                        "Choose one color palette for the Wiz suite, or use each app's own colors.",
-                    ),
-                    |ui| {
-                        let current = theme::selected(ui.ctx());
-                        let mut selected = current;
-                        wiz_ui::radio_value(ui, &mut selected, None, "Use app colors");
-                        let columns = ((ui.available_width() / 132.0).floor() as usize).clamp(1, 4);
-                        let column_width =
-                            (ui.available_width() / columns as f32 - 12.0).clamp(44.0, 120.0);
-                        egui::Grid::new("shared_palette_choices")
-                            .num_columns(columns)
-                            .min_col_width(column_width)
-                            .max_col_width(column_width)
-                            .show(ui, |ui| {
-                                for (index, product) in Product::ALL.into_iter().enumerate() {
-                                    wiz_ui::radio_value(
-                                        ui,
-                                        &mut selected,
-                                        Some(product),
-                                        product.name(),
-                                    );
-                                    if (index + 1) % columns == 0 {
-                                        ui.end_row();
-                                    }
-                                }
-                            });
-                        if selected != current {
-                            match theme::write(selected) {
-                                Ok(()) => {
-                                    window.appearance_error = None;
-                                    theme::apply(ui.ctx(), Product::SpaceWiz, selected);
-                                }
-                                Err(error) => {
-                                    window.appearance_error =
-                                        Some(format!("Could not save palette: {error}"));
-                                }
-                            }
-                        }
-                        if let Some(error) = &window.appearance_error {
-                            ui.colored_label(AMBER, error);
-                        }
-                    },
-                );
+                palette_card(ui, Product::SpaceWiz);
             }
             _ => {}
         }
