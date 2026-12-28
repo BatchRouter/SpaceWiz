@@ -125,6 +125,8 @@ In a new terminal, run `swz 'C:\'` on Windows or `swz "$HOME"` on macOS and Linu
 
 ## Features
 
+In builds with DesignWiz 0.9 or later, settings groups have borders by default. To hide them in SpaceWiz and other compatible Wiz apps, turn off **Show settings borders** in [ShellWiz](https://batchrouter.github.io/ShellWiz/) under **Themes**.
+
 The desktop app follows the palette selected in [ShellWiz](https://github.com/BatchRouter/ShellWiz) under **Personalization → Themes**. Changes apply while the app is open. Without a shared preference, or with **Use each app’s original colors** enabled, SpaceWiz uses its own palette.
 
 Open Settings with `Ctrl+,` or `Cmd+,`. `Ctrl+F` or `Cmd+F` there searches the settings, such as for `refresh`, `network` or `startup`. `swz --tui .` browses a folder in the terminal. [Terminal scanner](#terminal-scanner)
