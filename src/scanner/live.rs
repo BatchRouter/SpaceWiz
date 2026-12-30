@@ -280,6 +280,13 @@ struct Changes {
 }
 
 impl Changes {
+    // Lost notifications can include a move of the root itself. A fresh
+    // listing repairs totals, but a detached watcher would miss later edits.
+    fn lost_events(&mut self) {
+        self.full = true;
+        self.restart = true;
+    }
+
     fn record(
         &mut self,
         root: &Path,
@@ -296,8 +303,10 @@ impl Changes {
             }
         };
         if event.need_rescan() {
-            self.full |= event.paths.is_empty()
-                || event.paths.iter().any(|path| watch_root.starts_with(path));
+            if event.paths.is_empty() || event.paths.iter().any(|path| watch_root.starts_with(path))
+            {
+                self.lost_events();
+            }
             for path in event.paths {
                 if let Ok(relative) = path.strip_prefix(watch_root)
                     && let Some(parent) = relative.parent()
@@ -411,8 +420,10 @@ impl<F: Fn(WatchStatus)> Worker<F> {
                     }
                 }
             }
-            changes.full |= (self.control.refresh.swap(false, Ordering::Relaxed)
-                | self.control.overflow.swap(false, Ordering::Relaxed))
+            if self.control.overflow.swap(false, Ordering::Relaxed) {
+                changes.lost_events();
+            }
+            changes.full |= self.control.refresh.swap(false, Ordering::Relaxed)
                 || (watcher.is_err() && Instant::now() >= next_poll);
             if let Some(error) = changes.issue {
                 watcher = Err(error);
@@ -551,7 +562,68 @@ mod tests {
                 .set_flag(Flag::Rescan)
                 .add_path(watches.to_owned())),
         );
-        assert!(changes.full);
+        assert!(changes.full && changes.restart);
+    }
+
+    #[test]
+    fn missing_history_rechecks_the_root_watch_even_without_a_path() {
+        let root = Path::new("selected");
+        let mut changes = Changes::default();
+        changes.record(
+            root,
+            root,
+            true,
+            Ok(Event::new(EventKind::Other).set_flag(Flag::Rescan)),
+        );
+        assert!(changes.full && changes.restart);
+    }
+
+    #[test]
+    fn overflow_reconnects_a_detached_root_before_the_next_change() {
+        let old = Fixture::new();
+        let current = Fixture::new();
+        let scan = ScanHandle::start(current.0.clone(), OPTIONS);
+        scan.wait();
+
+        // Simulate losing the root replacement notice. The backend still
+        // watches the previous folder and has no way to see the next edit.
+        let control = Arc::new(Control::default());
+        let (wake, events) = mpsc::sync_channel(EVENT_LIMIT);
+        let (state, status) = mpsc::channel();
+        let (replace, snapshots) = mpsc::channel();
+        let detached = start_watcher(&watch_path(&old.0), &wake, &control).unwrap();
+        let worker = Worker {
+            root: current.0.clone(),
+            watch_root: watch_path(&current.0),
+            root_identity: root_identity(&old.0),
+            events,
+            wake: wake.clone(),
+            control: Arc::clone(&control),
+            scan: Arc::clone(&scan.shared),
+            replace,
+            publish: move |next| {
+                let _ = state.send(next);
+            },
+            interval: POLL_INTERVAL,
+            compact_after: COMPACTION_MINIMUM,
+        };
+        let watch = WatchHandle {
+            control,
+            wake,
+            status,
+            snapshots,
+        };
+        let thread = std::thread::spawn(move || worker.run(Ok(detached)));
+        watch.control.overflow.store(true, Ordering::Relaxed);
+        watch.wake.send(Signal::Wake).unwrap();
+        let next = || watch.status.recv_timeout(Duration::from_secs(12)).unwrap();
+        assert!(matches!(next(), WatchStatus::Watching));
+        assert!(matches!(next(), WatchStatus::Refreshing));
+        assert!(matches!(next(), WatchStatus::Watching));
+        fs::write(current.0.join("after"), b"new").unwrap();
+        wait_for(|| scan.progress().bytes == 3);
+        drop(watch);
+        thread.join().unwrap();
     }
 
     #[test]
