@@ -6,12 +6,11 @@
 
 ## Install
 
-**[Download the universal installer for SpaceWiz (.ewz)](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz)**
+**[Download the universal installer for SpaceWiz (.ewz)](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SpaceWiz-Setup.ewz)**
 
 Windows, macOS and Linux, on x64 and ARM64.
 
-Open the file with [ExeWiz](https://batchrouter.github.io/ExeWiz/). In StartWiz, tick SpaceWiz and choose Install. You can also use a native download below. [Installer SHA-256 checksums](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
-
+Compare `SpaceWiz-Setup.ewz` with the [SHA-256 checksums](https://github.com/BatchRouter/SpaceWiz/releases/latest/download/SHA256SUMS.txt) and open it with [ExeWiz](https://batchrouter.github.io/ExeWiz/). You can also install SpaceWiz through [StoreWiz](https://batchrouter.github.io/StoreWiz/) or use a native download below. Browse the full catalog on [StartWiz](https://batchrouter.github.io/StartWiz/).
 
 ---
 
@@ -75,10 +74,10 @@ The quick-install commands above fetch these same scripts. You can also download
 **Pick a release or show the setup wizard.** `irm | iex` can’t pass parameters, so run the script as a script block instead:
 
 ```powershell
-& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.7.3 -Interactive
+& ([scriptblock]::Create((irm https://batchrouter.github.io/SpaceWiz/install.ps1))) -Version v0.7.4 -Interactive
 ```
 
-Or set `$env:SPACEWIZ_VERSION = 'v0.7.3'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.7.3`.
+Or set `$env:SPACEWIZ_VERSION = 'v0.7.4'` (and `$env:SPACEWIZ_INTERACTIVE = '1'`) before running the quick-install command. On macOS and Linux, use `curl -fsSL https://batchrouter.github.io/SpaceWiz/install.sh | sh -s -- --version v0.7.4`.
 
 **“install.ps1 is not digitally signed”?** Windows marks downloaded files, and the common `RemoteSigned` execution policy then refuses to run them as scripts. The quick-install command isn’t affected, because it never saves a file. For a downloaded copy, either run it with a one-off bypass, `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`, or clear the download mark with `Unblock-File .\install.ps1` and then run `.\install.ps1`.
 
@@ -150,7 +149,7 @@ Open Settings with `Ctrl+,` or `Cmd+,`. `Ctrl+F` or `Cmd+F` there searches the s
 
 After a scan completes, SpaceWiz keeps an eye on that location for filesystem changes, including while you use Cleaner or Installed apps. Explorer’s map and list update automatically and keep your current folder and selection when they still exist.
 
-The Explorer footer shows **Watching for changes** or **Periodic refresh**. Network locations and filesystems that cannot be watched refresh periodically. Press **F5** to rescan the open location. The map stays available while a refresh runs.
+The Explorer footer shows **Watching for changes** or **Periodic refresh**. If notifications are lost, SpaceWiz checks whether the selected folder was replaced and reconnects its watch as needed. Network locations and filesystems that cannot be watched refresh periodically. Press **F5** to rescan the open location. The map stays available while a refresh runs.
 
 To stop scans from updating on their own, turn off **Refresh scans automatically** under **Settings → Advanced**. **F5** still rescans.
 
